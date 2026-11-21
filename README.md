@@ -28,7 +28,7 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
 
 - Big buttons for Call, Contacts, Missed, Recent, Camera and Messages.
 - Favourites: one button per important person.
-- SOS: hold it for 2 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to up to 3 family members, then calls the first one.
+- SOS: hold it for 3 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to up to 3 family members and calls the first one; if nobody answers, it calls the next.
 - "Mary called at 14:30 — call back" on the home screen.
 - Warns when the battery is low.
 - Asks "Call Mary?" before every call.
