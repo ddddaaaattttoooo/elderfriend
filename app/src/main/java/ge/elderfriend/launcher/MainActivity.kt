@@ -89,6 +89,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = TileStore(this)
+        Reminders.scheduleAll(this) // re-arm in case an alarm was lost (force stop, clock change)
         installCrashRecorder()
 
         try {

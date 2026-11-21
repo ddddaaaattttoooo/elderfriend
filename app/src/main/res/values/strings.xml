@@ -84,4 +84,16 @@
     <string name="contacts_note">Отметьте людей, которым звонят чаще всего. Они появятся в «Избранных» на главном экране.</string>
     <string name="tile_favourites">Избранные</string>
     <string name="caregiver_update">Проверить обновления (%1$s)</string>
+    <string name="reminder_channel">Лекарства</string>
+    <string name="reminder_title">Пора принять лекарство</string>
+    <string name="reminder_ok">Принял(а)</string>
+    <string name="reminder_add">Добавить время</string>
+    <string name="caregiver_reminders">Напоминания о лекарствах (%1$d)</string>
+    <string name="caregiver_reminders_title">Нажмите на время, чтобы удалить</string>
+    <string name="caregiver_read_aloud_on">Чтение вслух: вкл.</string>
+    <string name="caregiver_read_aloud_off">Чтение вслух: выкл.</string>
+    <string name="caregiver_text_size">Размер текста: %1$s</string>
+    <string name="text_normal">обычный</string>
+    <string name="text_large">крупный</string>
+    <string name="text_xlarge">очень крупный</string>
 </resources>

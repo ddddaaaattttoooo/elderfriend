@@ -28,6 +28,14 @@ import android.widget.TextView
  */
 object Ui {
 
+    /** Caregiver's text size: 1.0 normal, 1.15 large, 1.3 extra large. */
+    fun scale(ctx: Context): Float =
+        ctx.getSharedPreferences("elder", Context.MODE_PRIVATE).getFloat("text_scale", 1f)
+
+    fun setScale(ctx: Context, value: Float) {
+        ctx.getSharedPreferences("elder", Context.MODE_PRIVATE).edit().putFloat("text_scale", value).apply()
+    }
+
     fun dp(ctx: Context, value: Int): Int =
         (value * ctx.resources.displayMetrics.density + 0.5f).toInt()
 
@@ -156,7 +164,7 @@ object Ui {
         bold: Boolean = false
     ): TextView = TextView(ctx).apply {
         text = value
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp * scale(ctx))
         setTextColor(color)
         gravity = Gravity.CENTER
         if (bold) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -180,7 +188,8 @@ object Ui {
         isClickable = true
         isFocusable = false
         contentDescription = if (subtitle.isNullOrEmpty()) label else "$label, $subtitle"
-        setOnClickListener { onClick() }
+        setOnClickListener { Speech.say(ctx, label); onClick() }
+        val s = scale(ctx)
         if (icon != null) {
             // White card, big logo, and the name underneath: the logo is
             // recognised at a glance, the name settles any doubt.
@@ -198,7 +207,7 @@ object Ui {
                 // Several words may wrap to 2 lines (smaller, so the icon stays the main thing);
                 // a single word stays on 1 so it never splits.
                 maxLines = if (' ' in label.trim()) 2 else 1
-                setAutoSizeTextTypeUniformWithConfiguration(14, if (maxLines == 2) 19 else 28, 1, TypedValue.COMPLEX_UNIT_SP)
+                setAutoSizeTextTypeUniformWithConfiguration(14, ((if (maxLines == 2) 19 else 28) * s).toInt(), 1, TypedValue.COMPLEX_UNIT_SP)
             }
             setPadding(dp(ctx, 12), dp(ctx, 8), dp(ctx, 12), dp(ctx, 6))
             addView(iconView, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
@@ -211,7 +220,7 @@ object Ui {
                 text(ctx, label, 30f, Color.WHITE, true).apply {
                     // Shrink long names instead of splitting words ("Alekcan / dra").
                     setAutoSizeTextTypeUniformWithConfiguration(
-                        12, 36, 1, TypedValue.COMPLEX_UNIT_SP
+                        12, (36 * s).toInt(), 1, TypedValue.COMPLEX_UNIT_SP
                     )
                     maxLines = 1
                 },
@@ -242,7 +251,7 @@ object Ui {
     ): Button = Button(ctx).apply {
         text = label
         isAllCaps = false
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp * scale(ctx))
         setTextColor(fg)
         background = pressable(ctx, bg, 16, 0x40FFFFFF)
         stateListAnimator = null
@@ -275,6 +284,7 @@ object Ui {
     /** One option in a [choose] sheet. */
     fun confirm(activity: Activity, question: String, subtitle: String? = null, onYes: () -> Unit) {
         val ctx = activity
+        Speech.say(ctx, question)
         val box = dialogBox(ctx)
         box.addView(
             text(ctx, question, 28f, Color.WHITE, true).apply {

@@ -82,4 +82,16 @@
     <string name="contacts_note">მონიშნეთ ადამიანები, ვისაც ყველაზე ხშირად ურეკავს. ისინი გამოჩნდებიან „რჩეულებში“ მთავარ ეკრანზე.</string>
     <string name="tile_favourites">რჩეულები</string>
     <string name="caregiver_update">განახლების შემოწმება (%1$s)</string>
+    <string name="reminder_channel">წამლები</string>
+    <string name="reminder_title">წამლის მიღების დროა</string>
+    <string name="reminder_ok">მივიღე</string>
+    <string name="reminder_add">დროის დამატება</string>
+    <string name="caregiver_reminders">წამლის შეხსენებები (%1$d)</string>
+    <string name="caregiver_reminders_title">დააჭირეთ დროს წასაშლელად</string>
+    <string name="caregiver_read_aloud_on">ხმამაღლა კითხვა: ჩართ.</string>
+    <string name="caregiver_read_aloud_off">ხმამაღლა კითხვა: გამორთ.</string>
+    <string name="caregiver_text_size">ტექსტის ზომა: %1$s</string>
+    <string name="text_normal">ჩვეულებრივი</string>
+    <string name="text_large">დიდი</string>
+    <string name="text_xlarge">ძალიან დიდი</string>
 </resources>

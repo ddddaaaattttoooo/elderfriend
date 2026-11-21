@@ -82,4 +82,16 @@
     <string name="contacts_note">Tick the people your family member calls most. They appear under Favourites on the home screen.</string>
     <string name="tile_favourites">Favourites</string>
     <string name="caregiver_update">Check for updates (%1$s)</string>
+    <string name="reminder_channel">Medicine</string>
+    <string name="reminder_title">Time to take your medicine</string>
+    <string name="reminder_ok">Done</string>
+    <string name="reminder_add">Add a time</string>
+    <string name="caregiver_reminders">Medicine reminders (%1$d)</string>
+    <string name="caregiver_reminders_title">Tap a time to delete it</string>
+    <string name="caregiver_read_aloud_on">Read aloud: on</string>
+    <string name="caregiver_read_aloud_off">Read aloud: off</string>
+    <string name="caregiver_text_size">Text size: %1$s</string>
+    <string name="text_normal">normal</string>
+    <string name="text_large">large</string>
+    <string name="text_xlarge">extra large</string>
 </resources>

@@ -114,6 +114,18 @@ class CaregiverActivity : Activity() {
         addButton(card, getString(R.string.caregiver_fav_choose, Favourites.list(this).size), "#FF0E7490") {
             startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_CONTACTS, true))
         }
+        addButton(card, getString(R.string.caregiver_reminders, Reminders.times(this).size), "#FF0F766E") { editReminders() }
+        addButton(card, getString(if (Speech.enabled(this)) R.string.caregiver_read_aloud_on else R.string.caregiver_read_aloud_off), "#FF4338CA") {
+            Speech.setEnabled(this, !Speech.enabled(this))
+            Speech.say(this, getString(R.string.caregiver_read_aloud_on))
+            showScreen()
+        }
+        val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
+        val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.scale(this)) }!!
+        addButton(card, getString(R.string.caregiver_text_size, getString(current.second)), "#FF6D28D9") {
+            Ui.setScale(this, sizes[(sizes.indexOf(current) + 1) % sizes.size].first)
+            showScreen()
+        }
         val sosNumber = Sos.number(this)
         addButton(
             card,
@@ -125,7 +137,8 @@ class CaregiverActivity : Activity() {
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_PHONE_STATE
-        ) + if (sosNumber.isEmpty()) emptyList() else Sos.PERMISSIONS).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        ) + (if (sosNumber.isEmpty()) emptyList() else Sos.PERMISSIONS) +
+            (if (Reminders.times(this).isNotEmpty() && android.os.Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList())).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) {
             addButton(card, "✓ " + getString(R.string.caregiver_permissions), "#FF1F8A4C") {
                 Ui.info(this, getString(R.string.caregiver_permissions) + ": OK")
@@ -142,6 +155,28 @@ class CaregiverActivity : Activity() {
         }
         addButton(card, getString(R.string.close), "#FF374151") { finish() }
         return card
+    }
+
+    /** List of reminder times: tap one to delete it, or add a new one. */
+    private fun editReminders() {
+        val times = Reminders.times(this)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.caregiver_reminders_title)
+            .setItems(times.map { "✕  " + Reminders.label(it) }.toTypedArray()) { _, i ->
+                Reminders.setTimes(this, times - times[i])
+                showScreen()
+            }
+            .setPositiveButton(R.string.reminder_add) { _, _ ->
+                android.app.TimePickerDialog(this, { _, h, m ->
+                    Reminders.setTimes(this, times + (h * 60 + m))
+                    if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3)
+                    else showScreen()
+                }, 9, 0, true).show()
+            }
+            .setNegativeButton(R.string.close, null)
+            .show()
     }
 
     /** Empty number hides the SOS tile; a number asks for location + SMS. */
