@@ -120,6 +120,21 @@ class CaregiverActivity : Activity() {
             Speech.say(this, getString(R.string.caregiver_read_aloud_on))
             showScreen()
         }
+        // Google's voice has no Georgian; RHVoice (free) has one. Installing needs a person, so make it two taps.
+        if (getString(R.string.speech_lang) == "ka") {
+            if (!Apps.isInstalled(this, RHVOICE)) {
+                addButton(card, getString(R.string.caregiver_voice_install), "#FF4338CA") {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$RHVOICE")))
+                    } catch (e: Exception) {
+                        safeStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$RHVOICE")))
+                    }
+                }
+            }
+            addButton(card, getString(R.string.caregiver_voice_settings), "#FF4338CA") {
+                safeStart(Intent("com.android.settings.TTS_SETTINGS"))
+            }
+        }
         val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
         val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.scale(this)) }!!
         addButton(card, getString(R.string.caregiver_text_size, getString(current.second)), "#FF6D28D9") {
@@ -156,6 +171,8 @@ class CaregiverActivity : Activity() {
         addButton(card, getString(R.string.close), "#FF374151") { finish() }
         return card
     }
+
+    private val RHVOICE = "com.github.olga_yakovleva.rhvoice.android"
 
     /** List of reminder times: tap one to delete it, or add a new one. */
     private fun editReminders() {
