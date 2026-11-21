@@ -54,6 +54,8 @@ class MainActivity : Activity() {
         const val PREFS = "elder"
         /** Tile id that spans the whole row. */
         const val WIDE = "favourites"
+        const val SOS_HOLD_MS = 2000L
+        const val SOS_COUNTDOWN_S = 5
     }
 
     private data class TileSpec(
@@ -104,9 +106,7 @@ class MainActivity : Activity() {
             findViewById<View>(R.id.tiles_scroll).addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
                 if (ready && bottom - top != oldBottom - oldTop) v.post { buildTiles() }
             }
-            findViewById<View>(R.id.sos).setOnClickListener {
-                Ui.confirm(this, getString(R.string.sos_confirm), Sos.number(this)) { Sos.send(this) }
-            }
+            bindSos()
             buildTiles()
             if (!prefs().getBoolean("setup_done", false)) {
                 startActivity(Intent(this, SetupActivity::class.java))
@@ -115,6 +115,49 @@ class MainActivity : Activity() {
             Log.e(TAG, "home screen failed to build", t)
             ready = false
             showSafeMode()
+        }
+    }
+
+    /**
+     * SOS needs a 2-second hold (a red fill shows progress), so a pocket or a stray tap can't start it.
+     * Then a 5-second countdown with a big CANCEL, then texts + call. A short tap only explains this.
+     */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun bindSos() {
+        val button = findViewById<View>(R.id.sos)
+        val fill = android.graphics.drawable.ClipDrawable(
+            Ui.rounded(this, 0x66FFFFFF, 18), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL
+        )
+        button.background = android.graphics.drawable.LayerDrawable(arrayOf(getDrawable(R.drawable.sos_bg), fill))
+        val progress = android.animation.ValueAnimator.ofInt(0, 10000).setDuration(SOS_HOLD_MS)
+        progress.addUpdateListener { fill.level = it.animatedValue as Int }
+        var fired = false
+        val trigger = Runnable {
+            fired = true
+            progress.cancel()
+            fill.level = 0
+            button.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            Ui.countdown(this, SOS_COUNTDOWN_S, { getString(R.string.sos_countdown, it) }) { Sos.send(this) }
+        }
+        button.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    fired = false
+                    progress.start()
+                    ui.postDelayed(trigger, SOS_HOLD_MS)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    ui.removeCallbacks(trigger)
+                    progress.cancel()
+                    fill.level = 0
+                    if (!fired && event.actionMasked == MotionEvent.ACTION_UP) {
+                        val hint = getString(R.string.sos_hold_hint)
+                        android.widget.Toast.makeText(this, hint, android.widget.Toast.LENGTH_LONG).show()
+                        Speech.say(this, hint)
+                    }
+                }
+            }
+            true
         }
     }
 
@@ -439,7 +482,15 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            val view = Ui.tile(this, spec.label, spec.color, icon) { spec.onClick(this) }
+            val view = Ui.tile(this, spec.label, spec.color, icon) {
+                // A missing dialer/camera/etc. must show a message, not crash the home screen.
+                try {
+                    spec.onClick(this)
+                } catch (e: Exception) {
+                    Log.w(TAG, "tile ${spec.id} failed", e)
+                    Ui.info(this, getString(R.string.unknown))
+                }
+            }
             val missed = if (spec.id == "missed") {
                 CallLogs.missedSince(this, prefs().getLong("missed_seen", 0L))
             } else {

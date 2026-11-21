@@ -66,13 +66,17 @@
     <string name="search">Search</string>
     <string name="apps_chosen">Chosen: %1$d</string>
     <string name="tile_sos">SOS</string>
-    <string name="sos_confirm">Call for help?</string>
     <string name="sos_sending">Sending location…</string>
     <string name="sos_sms">SOS! I need help. My location: %1$s</string>
     <string name="sos_no_location">location unavailable</string>
+    <string name="sos_hold_hint">Press and hold the SOS button to call for help</string>
+    <string name="sos_countdown">Calling for help in %1$d…</string>
+    <string name="sos_cancel">CANCEL</string>
+    <string name="caregiver_sos_hint_first">Number 1 (text and call; empty = off)</string>
+    <string name="caregiver_sos_hint_more">Number %1$d (text only)</string>
+    <string name="caregiver_sos_explain">Every number gets a text with the location. Number 1 is also called.</string>
     <string name="caregiver_sos_set">SOS number</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
-    <string name="caregiver_sos_hint">Phone number (empty = off)</string>
     <string name="battery_low">Phone is at %1$d%% — please charge it</string>
     <string name="missed_banner">%1$s called at %2$s — call back</string>
     <string name="missed_banner_repeat">You missed %2$d calls from %1$s — call back</string>

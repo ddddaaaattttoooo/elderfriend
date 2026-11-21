@@ -321,6 +321,45 @@ object Ui {
         dialog.show()
     }
 
+    /** Big countdown with one CANCEL button; [onDone] runs when it reaches 0 unless cancelled. */
+    fun countdown(activity: Activity, seconds: Int, label: (Int) -> String, onDone: () -> Unit) {
+        val ctx = activity
+        val box = dialogBox(ctx)
+        val title = text(ctx, label(seconds), 32f, Color.WHITE, true)
+        box.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        val cancel = bigButton(ctx, ctx.getString(R.string.sos_cancel), Color.parseColor("#FF505050"), 36f, 130)
+        box.addView(
+            cancel,
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also {
+                it.setMargins(dp(ctx, 6), dp(ctx, 18), dp(ctx, 6), 0)
+            }
+        )
+        val dialog = AlertDialog.Builder(ctx, android.R.style.Theme_Material_Dialog_Alert)
+            .setView(box)
+            .create()
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        var left = seconds
+        val tick = object : Runnable {
+            override fun run() {
+                if (!dialog.isShowing || activity.isFinishing) return
+                left--
+                if (left <= 0) {
+                    dialog.dismiss()
+                    onDone()
+                    return
+                }
+                title.text = label(left)
+                handler.postDelayed(this, 1000)
+            }
+        }
+        // Back or CANCEL stops the countdown.
+        dialog.setOnDismissListener { handler.removeCallbacks(tick) }
+        cancel.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+        Speech.say(ctx, label(seconds))
+        handler.postDelayed(tick, 1000)
+    }
+
     /** Big "this needs a person" message with one big dismissal button. */
     fun info(activity: Activity, message: String) {
         val ctx = activity

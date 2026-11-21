@@ -68,13 +68,17 @@
     <string name="search">Поиск</string>
     <string name="apps_chosen">Выбрано: %1$d</string>
     <string name="tile_sos">SOS</string>
-    <string name="sos_confirm">Позвать на помощь?</string>
     <string name="sos_sending">Отправляю место…</string>
     <string name="sos_sms">SOS! Нужна помощь. Где я: %1$s</string>
     <string name="sos_no_location">место неизвестно</string>
+    <string name="sos_hold_hint">Нажмите и держите кнопку SOS, чтобы позвать на помощь</string>
+    <string name="sos_countdown">Зову на помощь через %1$d…</string>
+    <string name="sos_cancel">ОТМЕНА</string>
+    <string name="caregiver_sos_hint_first">Номер 1 (SMS и звонок; пусто = выкл.)</string>
+    <string name="caregiver_sos_hint_more">Номер %1$d (только SMS)</string>
+    <string name="caregiver_sos_explain">SMS с местом получат все номера. Номеру 1 телефон ещё и позвонит.</string>
     <string name="caregiver_sos_set">Номер SOS</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
-    <string name="caregiver_sos_hint">Номер телефона (пусто = выкл.)</string>
     <string name="battery_low">Телефон на %1$d%% — пожалуйста, поставьте на зарядку</string>
     <string name="missed_banner">%1$s звонил(а) в %2$s — перезвонить</string>
     <string name="missed_banner_repeat">Пропущено звонков от %1$s: %2$d — перезвонить</string>

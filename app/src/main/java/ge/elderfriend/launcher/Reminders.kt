@@ -88,7 +88,12 @@ object Reminders {
 /** Fires at a reminder time (and after a reboot): shows the reminder, then books tomorrow's. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+        // Alarms are booked in absolute time, so a reboot, update, clock or time-zone change re-books them.
+        if (intent.action in listOf(
+                Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+                Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED
+            )
+        ) {
             Reminders.scheduleAll(ctx)
             return
         }

@@ -66,13 +66,17 @@
     <string name="search">ძებნა</string>
     <string name="apps_chosen">არჩეულია: %1$d</string>
     <string name="tile_sos">SOS</string>
-    <string name="sos_confirm">დახმარების გამოძახება?</string>
     <string name="sos_sending">ადგილმდებარეობის გაგზავნა…</string>
     <string name="sos_sms">SOS! დახმარება მჭირდება. სად ვარ: %1$s</string>
     <string name="sos_no_location">ადგილმდებარეობა უცნობია</string>
+    <string name="sos_hold_hint">დახმარების გამოსაძახებლად SOS ღილაკს დააჭირეთ და არ აუშვათ</string>
+    <string name="sos_countdown">დახმარების გამოძახება %1$d წამში…</string>
+    <string name="sos_cancel">გაუქმება</string>
+    <string name="caregiver_sos_hint_first">ნომერი 1 (SMS და ზარი; ცარიელი = გამორთ.)</string>
+    <string name="caregiver_sos_hint_more">ნომერი %1$d (მხოლოდ SMS)</string>
+    <string name="caregiver_sos_explain">ყველა ნომერი მიიღებს SMS-ს ადგილმდებარეობით. ნომერ 1-ს ტელეფონი ასევე დაურეკავს.</string>
     <string name="caregiver_sos_set">SOS ნომერი</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
-    <string name="caregiver_sos_hint">ტელეფონის ნომერი (ცარიელი = გამორთ.)</string>
     <string name="battery_low">ტელეფონი %1$d%%-ზეა — გთხოვთ, დატენოთ</string>
     <string name="missed_banner">%1$s დაგირეკათ %2$s-ზე — გადარეკვა</string>
     <string name="missed_banner_repeat">%1$s დაგირეკათ %2$d-ჯერ — გადარეკვა</string>

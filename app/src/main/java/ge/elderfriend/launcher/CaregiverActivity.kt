@@ -142,10 +142,12 @@ class CaregiverActivity : Activity() {
             Ui.setScale(this, sizes[(sizes.indexOf(current) + 1) % sizes.size].first)
             showScreen()
         }
-        val sosNumber = Sos.number(this)
+        val sosNumbers = Sos.numbers(this)
+        val sosNumber = sosNumbers.firstOrNull().orEmpty()
         addButton(
             card,
-            if (sosNumber.isEmpty()) getString(R.string.caregiver_sos_set) else getString(R.string.caregiver_sos_number, sosNumber),
+            if (sosNumbers.isEmpty()) getString(R.string.caregiver_sos_set)
+            else getString(R.string.caregiver_sos_number, sosNumbers.joinToString(", ")),
             "#FFB00020"
         ) { askSosNumber() }
         val missing = (listOf(
@@ -195,19 +197,29 @@ class CaregiverActivity : Activity() {
             .show()
     }
 
-    /** Empty number hides the SOS tile; a number asks for location + SMS. */
+    /** Up to 3 numbers: all get the SOS text, the first is also called. All empty hides SOS; a number asks for location + SMS. */
     private fun askSosNumber() {
-        val input = android.widget.EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_PHONE
-            setText(Sos.number(this@CaregiverActivity))
-            textSize = 28f
-            hint = getString(R.string.caregiver_sos_hint)
+        val current = Sos.numbers(this)
+        val inputs = (0 until Sos.MAX_NUMBERS).map { i ->
+            android.widget.EditText(this).apply {
+                inputType = android.text.InputType.TYPE_CLASS_PHONE
+                setText(current.getOrNull(i).orEmpty())
+                textSize = 24f
+                hint = if (i == 0) getString(R.string.caregiver_sos_hint_first)
+                else getString(R.string.caregiver_sos_hint_more, i + 1)
+            }
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(this@CaregiverActivity, 20), 0, Ui.dp(this@CaregiverActivity, 20), 0)
+            inputs.forEach { addView(it) }
         }
         android.app.AlertDialog.Builder(this)
             .setTitle(R.string.caregiver_sos_set)
-            .setView(input)
+            .setMessage(R.string.caregiver_sos_explain)
+            .setView(box)
             .setPositiveButton(R.string.yes) { _, _ ->
-                Sos.setNumber(this, input.text.toString())
+                Sos.setNumbers(this, inputs.map { it.text.toString() })
                 val need = Sos.PERMISSIONS.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
                 if (Sos.number(this).isNotEmpty() && need.isNotEmpty()) requestPermissions(need.toTypedArray(), 2)
                 else showScreen()

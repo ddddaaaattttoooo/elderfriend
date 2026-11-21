@@ -14,8 +14,8 @@ import android.os.Looper
 import android.telephony.SmsManager
 
 /**
- * SOS: text the caregiver a map link (when location and SMS are allowed),
- * then call them. Every failure still ends in the call.
+ * SOS: text every SOS number a map link (when location and SMS are allowed),
+ * then call the first one. Every failure still ends in the call.
  */
 object Sos {
 
@@ -28,31 +28,41 @@ object Sos {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("elder", Context.MODE_PRIVATE)
 
-    fun number(ctx: Context): String = prefs(ctx).getString(KEY, "").orEmpty()
+    const val MAX_NUMBERS = 3
 
-    fun setNumber(ctx: Context, number: String) {
-        prefs(ctx).edit().putString(KEY, number.trim()).apply()
+    /** Up to [MAX_NUMBERS] numbers, comma-separated in the old single-number key. The first one is called. */
+    fun numbers(ctx: Context): List<String> =
+        prefs(ctx).getString(KEY, "").orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun number(ctx: Context): String = numbers(ctx).firstOrNull().orEmpty()
+
+    fun setNumbers(ctx: Context, numbers: List<String>) {
+        val clean = numbers.map { it.replace(",", "").trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_NUMBERS)
+        prefs(ctx).edit().putString(KEY, clean.joinToString(",")).apply()
     }
 
     private fun granted(ctx: Context, p: String) =
         ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
     fun send(activity: Activity) {
-        val number = number(activity)
-        if (number.isEmpty()) return
+        val all = numbers(activity)
+        val number = all.firstOrNull() ?: return
         val call = { Apps.call(activity, number) }
         if (!granted(activity, Manifest.permission.SEND_SMS)) return call()
         android.widget.Toast.makeText(activity, R.string.sos_sending, android.widget.Toast.LENGTH_LONG).show()
         locate(activity) { loc ->
             val where = loc?.let { "https://maps.google.com/?q=%.6f,%.6f".format(java.util.Locale.US, it.latitude, it.longitude) }
                 ?: activity.getString(R.string.sos_no_location)
-            try {
-                // Georgian/Russian text is UCS-2: 70 chars per SMS, so always split.
-                @Suppress("DEPRECATION")
-                val sms = SmsManager.getDefault()
-                sms.sendMultipartTextMessage(number, null, sms.divideMessage(activity.getString(R.string.sos_sms, where)), null, null)
-            } catch (e: Exception) {
-                // No SIM or SMS blocked: the call below still goes through.
+            // Georgian/Russian text is UCS-2: 70 chars per SMS, so always split.
+            @Suppress("DEPRECATION")
+            val sms = SmsManager.getDefault()
+            val parts = sms.divideMessage(activity.getString(R.string.sos_sms, where))
+            all.forEach { to ->
+                try {
+                    sms.sendMultipartTextMessage(to, null, parts, null, null)
+                } catch (e: Exception) {
+                    // No SIM or SMS blocked: the other texts and the call below still go through.
+                }
             }
             call()
         }
