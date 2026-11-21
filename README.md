@@ -53,7 +53,7 @@ More detail: [docs/INSTALL.md](docs/INSTALL.md). Prefer a script?
 Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and the
 SOS number. A normal tap does nothing, so it can't be opened by accident.
 
-**Georgian voice for read aloud:** Google's voice has no Georgian. In caregiver mode tap **Install Georgian voice** (installs the free RHVoice app), then **Voice settings**: pick RHVoice and download the Georgian voice (Natia). Russian and English work with the voice the phone already has.
+**Georgian voice for read aloud:** Google's voice has no Georgian. In caregiver mode tap **Install Georgian voice** (installs the free RHVoice app), then **Download the Georgian voice** and pick Natia in RHVoice. No other setup: Elderfriend uses RHVoice for Georgian by itself. Russian and English work with the voice the phone already has.
 
 ## Permissions
 
