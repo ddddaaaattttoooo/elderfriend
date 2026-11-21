@@ -28,7 +28,7 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
 
 - Big buttons for Call, Contacts, Missed, Recent, Camera and Messages.
 - Favourites: one button per important person.
-- SOS: texts the family your location, then calls them.
+- SOS: hold it for 2 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to up to 3 family members, then calls the first one.
 - "Mary called at 14:30 — call back" on the home screen.
 - Warns when the battery is low.
 - Asks "Call Mary?" before every call.
@@ -51,8 +51,8 @@ More detail: [docs/INSTALL.md](../docs/INSTALL.md). Prefer a script?
 
 ## Caregiver mode
 
-Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and the
-SOS number. A normal tap does nothing, so it can't be opened by accident.
+Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and up to
+3 SOS numbers. A normal tap does nothing, so it can't be opened by accident.
 
 **Georgian voice for read aloud:** Google's voice has no Georgian. In caregiver mode tap **Install Georgian voice** (installs the free RHVoice app), then **Download the Georgian voice** and pick Natia in RHVoice. No other setup: Elderfriend uses RHVoice for Georgian by itself. Russian and English work with the voice the phone already has.
 
