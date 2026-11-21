@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 
 /** Reads button names out loud when the caregiver turned it on. Uses the phone's own voice, offline. */
 object Speech {
+    const val RHVOICE = "com.github.olga_yakovleva.rhvoice.android"
     private var tts: TextToSpeech? = null
     private var ready = false
     private var pending: String? = null
@@ -25,7 +26,9 @@ object Speech {
         pending = text
         if (engine == null) {
             val app = ctx.applicationContext
-            tts = TextToSpeech(app) { status ->
+            // Georgian: ask RHVoice by name, so the caregiver doesn't have to make it the phone's default voice.
+            val engine = if (app.getString(R.string.speech_lang) == "ka" && Apps.isInstalled(app, RHVOICE)) RHVOICE else null
+            tts = TextToSpeech(app, { status ->
                 // Speak in the language Elderfriend shows; stay silent if the phone has no voice for it
                 // (better than reading Georgian text with a Russian or English voice).
                 val locale = java.util.Locale(app.getString(R.string.speech_lang))
@@ -33,7 +36,7 @@ object Speech {
                     (tts?.setLanguage(locale) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
                 if (ready) pending?.let { tts?.speak(it, TextToSpeech.QUEUE_FLUSH, null, "ef") }
                 pending = null
-            }
+            }, engine)
         }
     }
 }

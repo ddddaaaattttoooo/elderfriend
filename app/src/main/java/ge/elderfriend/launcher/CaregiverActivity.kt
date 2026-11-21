@@ -122,17 +122,18 @@ class CaregiverActivity : Activity() {
         }
         // Google's voice has no Georgian; RHVoice (free) has one. Installing needs a person, so make it two taps.
         if (getString(R.string.speech_lang) == "ka") {
-            if (!Apps.isInstalled(this, RHVOICE)) {
+            if (!Apps.isInstalled(this, Speech.RHVOICE)) {
                 addButton(card, getString(R.string.caregiver_voice_install), "#FF4338CA") {
                     try {
-                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$RHVOICE")))
+                        startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=${Speech.RHVOICE}")))
                     } catch (e: Exception) {
-                        safeStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=$RHVOICE")))
+                        safeStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=${Speech.RHVOICE}")))
                     }
                 }
             }
-            addButton(card, getString(R.string.caregiver_voice_settings), "#FF4338CA") {
-                safeStart(Intent("com.android.settings.TTS_SETTINGS"))
+            else addButton(card, getString(R.string.caregiver_voice_settings), "#FF4338CA") {
+                // Opening RHVoice is where the Georgian voice (Natia) gets downloaded.
+                Apps.launchOrSay(this, Speech.RHVOICE, "RHVoice")
             }
         }
         val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
@@ -171,8 +172,6 @@ class CaregiverActivity : Activity() {
         addButton(card, getString(R.string.close), "#FF374151") { finish() }
         return card
     }
-
-    private val RHVOICE = "com.github.olga_yakovleva.rhvoice.android"
 
     /** List of reminder times: tap one to delete it, or add a new one. */
     private fun editReminders() {

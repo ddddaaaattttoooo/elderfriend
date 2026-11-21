@@ -96,5 +96,5 @@
     <string name="text_xlarge">ძალიან დიდი</string>
     <string name="speech_lang" translatable="false">ka</string>
     <string name="caregiver_voice_install">ქართული ხმის დაყენება</string>
-    <string name="caregiver_voice_settings">ხმის პარამეტრები</string>
+    <string name="caregiver_voice_settings">ქართული ხმის ჩამოტვირთვა (RHVoice)</string>
 </resources>

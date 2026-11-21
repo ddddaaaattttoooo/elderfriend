@@ -98,5 +98,5 @@
     <string name="text_xlarge">очень крупный</string>
     <string name="speech_lang" translatable="false">ru</string>
     <string name="caregiver_voice_install">Установить грузинский голос</string>
-    <string name="caregiver_voice_settings">Настройки голоса</string>
+    <string name="caregiver_voice_settings">Скачать грузинский голос (RHVoice)</string>
 </resources>

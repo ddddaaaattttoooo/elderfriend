@@ -96,5 +96,5 @@
     <string name="text_xlarge">extra large</string>
     <string name="speech_lang" translatable="false">en</string>
     <string name="caregiver_voice_install">Install Georgian voice</string>
-    <string name="caregiver_voice_settings">Voice settings</string>
+    <string name="caregiver_voice_settings">Download the Georgian voice (RHVoice)</string>
 </resources>
