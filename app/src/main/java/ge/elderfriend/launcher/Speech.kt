@@ -28,7 +28,7 @@ object Speech {
             tts = TextToSpeech(app) { status ->
                 // Speak in the language Elderfriend shows; stay silent if the phone has no voice for it
                 // (better than reading Georgian text with a Russian or English voice).
-                val locale = app.resources.configuration.locales[0]
+                val locale = java.util.Locale(app.getString(R.string.speech_lang))
                 ready = status == TextToSpeech.SUCCESS &&
                     (tts?.setLanguage(locale) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
                 if (ready) pending?.let { tts?.speak(it, TextToSpeech.QUEUE_FLUSH, null, "ef") }

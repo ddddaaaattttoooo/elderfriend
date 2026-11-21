@@ -94,4 +94,5 @@
     <string name="text_normal">ჩვეულებრივი</string>
     <string name="text_large">დიდი</string>
     <string name="text_xlarge">ძალიან დიდი</string>
+    <string name="speech_lang" translatable="false">ka</string>
 </resources>
