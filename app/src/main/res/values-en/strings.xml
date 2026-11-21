@@ -72,9 +72,10 @@
     <string name="sos_hold_hint">Press and hold the SOS button to call for help</string>
     <string name="sos_countdown">Calling for help in %1$d…</string>
     <string name="sos_cancel">CANCEL</string>
-    <string name="caregiver_sos_hint_first">Number 1 (text and call; empty = off)</string>
-    <string name="caregiver_sos_hint_more">Number %1$d (text only)</string>
-    <string name="caregiver_sos_explain">Every number gets a text with the location. Number 1 is also called.</string>
+    <string name="sos_next">No answer. Calling the next person in %1$d…</string>
+    <string name="caregiver_sos_hint_first">Number 1 (text, called first; empty = off)</string>
+    <string name="caregiver_sos_hint_more">Number %1$d (text; called if no answer)</string>
+    <string name="caregiver_sos_explain">Every number gets a text with the location. Number 1 is called first; if nobody answers, the next one is called.</string>
     <string name="caregiver_sos_set">SOS number</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">Phone is at %1$d%% — please charge it</string>

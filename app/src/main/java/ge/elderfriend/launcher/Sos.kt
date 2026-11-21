@@ -15,7 +15,7 @@ import android.telephony.SmsManager
 
 /**
  * SOS: text every SOS number a map link (when location and SMS are allowed),
- * then call the first one. Every failure still ends in the call.
+ * then call them in order, moving on when a call goes unanswered. Every failure still ends in a call.
  */
 object Sos {
 
@@ -47,7 +47,7 @@ object Sos {
     fun send(activity: Activity) {
         val all = numbers(activity)
         val number = all.firstOrNull() ?: return
-        val call = { Apps.call(activity, number) }
+        val call = { callInTurn(activity, number, all.drop(1)) }
         if (!granted(activity, Manifest.permission.SEND_SMS)) return call()
         android.widget.Toast.makeText(activity, R.string.sos_sending, android.widget.Toast.LENGTH_LONG).show()
         locate(activity) { loc ->
@@ -65,6 +65,98 @@ object Sos {
                 }
             }
             call()
+        }
+    }
+
+    // ---- Call the next number when nobody answers.
+
+    /** Numbers still to try after the current call. */
+    private var queue: List<String> = emptyList()
+    private var current: String? = null
+    private var callStart = 0L
+    private var sawOffhook = false
+    @Suppress("DEPRECATION")
+    private var watcher: android.telephony.PhoneStateListener? = null
+    private var next: String? = null
+
+    /** Home shows the "calling the next person" countdown through this while it is in front. */
+    var onNoAnswer: (() -> Unit)? = null
+
+    /** The number to call next after an unanswered SOS call, once; null if there is none. */
+    fun takeNext(): String? = next.also { next = null }
+
+    /** Calls [number]; if it ends unanswered and [rest] is not empty, Home offers the next one. */
+    fun callInTurn(activity: Activity, number: String, rest: List<String>) {
+        stopWatching(activity)
+        current = number
+        queue = rest
+        next = null
+        callStart = System.currentTimeMillis()
+        sawOffhook = false
+        // Needs the call state and the call log to tell an unanswered call; without them only number 1 is called.
+        if (rest.isNotEmpty() &&
+            granted(activity, Manifest.permission.READ_PHONE_STATE) &&
+            granted(activity, Manifest.permission.READ_CALL_LOG)
+        ) watch(activity.applicationContext)
+        Apps.call(activity, number)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun watch(ctx: Context) {
+        val tm = ctx.getSystemService(android.telephony.TelephonyManager::class.java) ?: return
+        val listener = object : android.telephony.PhoneStateListener() {
+            override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                if (state == android.telephony.TelephonyManager.CALL_STATE_OFFHOOK) sawOffhook = true
+                if (state != android.telephony.TelephonyManager.CALL_STATE_IDLE || !sawOffhook) return
+                stopWatching(ctx)
+                // The call log is written a moment after the call ends.
+                Handler(Looper.getMainLooper()).postDelayed({
+                    val number = current ?: return@postDelayed
+                    if (!answered(ctx, number, callStart) && queue.isNotEmpty()) {
+                        next = queue.first()
+                        onNoAnswer?.invoke()
+                    }
+                }, 2_500)
+            }
+        }
+        watcher = listener
+        try {
+            tm.listen(listener, android.telephony.PhoneStateListener.LISTEN_CALL_STATE)
+        } catch (e: Exception) {
+            watcher = null
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun stopWatching(ctx: Context) {
+        val listener = watcher ?: return
+        watcher = null
+        try {
+            ctx.getSystemService(android.telephony.TelephonyManager::class.java)
+                ?.listen(listener, android.telephony.PhoneStateListener.LISTEN_NONE)
+        } catch (e: Exception) {
+            // already gone
+        }
+    }
+
+    /** An outgoing call to [number] since [since] that lasted more than 0 s. Missing log entry counts as unanswered. */
+    private fun answered(ctx: Context, number: String, since: Long): Boolean {
+        val tail = number.filter(Char::isDigit).takeLast(9)
+        return try {
+            ctx.contentResolver.query(
+                android.provider.CallLog.Calls.CONTENT_URI,
+                arrayOf(android.provider.CallLog.Calls.NUMBER, android.provider.CallLog.Calls.DURATION),
+                "${android.provider.CallLog.Calls.TYPE} = ? AND ${android.provider.CallLog.Calls.DATE} >= ?",
+                arrayOf(android.provider.CallLog.Calls.OUTGOING_TYPE.toString(), (since - 10_000).toString()),
+                "${android.provider.CallLog.Calls.DATE} DESC"
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    if (c.getString(0).orEmpty().filter(Char::isDigit).takeLast(9) == tail) return c.getLong(1) > 0
+                }
+                false
+            } ?: false
+        } catch (e: Exception) {
+            false
         }
     }
 

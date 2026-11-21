@@ -74,9 +74,10 @@
     <string name="sos_hold_hint">Нажмите и держите кнопку SOS, чтобы позвать на помощь</string>
     <string name="sos_countdown">Зову на помощь через %1$d…</string>
     <string name="sos_cancel">ОТМЕНА</string>
-    <string name="caregiver_sos_hint_first">Номер 1 (SMS и звонок; пусто = выкл.)</string>
-    <string name="caregiver_sos_hint_more">Номер %1$d (только SMS)</string>
-    <string name="caregiver_sos_explain">SMS с местом получат все номера. Номеру 1 телефон ещё и позвонит.</string>
+    <string name="sos_next">Нет ответа. Звоню следующему через %1$d…</string>
+    <string name="caregiver_sos_hint_first">Номер 1 (SMS и первый звонок; пусто = выкл.)</string>
+    <string name="caregiver_sos_hint_more">Номер %1$d (SMS; звонок, если не ответят)</string>
+    <string name="caregiver_sos_explain">SMS с местом получат все номера. Сначала звонок номеру 1; если не ответят — следующему.</string>
     <string name="caregiver_sos_set">Номер SOS</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">Телефон на %1$d%% — пожалуйста, поставьте на зарядку</string>

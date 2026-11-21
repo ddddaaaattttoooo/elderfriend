@@ -54,7 +54,7 @@ class MainActivity : Activity() {
         const val PREFS = "elder"
         /** Tile id that spans the whole row. */
         const val WIDE = "favourites"
-        const val SOS_HOLD_MS = 2000L
+        const val SOS_HOLD_MS = 3000L
         const val SOS_COUNTDOWN_S = 5
     }
 
@@ -119,7 +119,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * SOS needs a 2-second hold (a red fill shows progress), so a pocket or a stray tap can't start it.
+     * SOS needs a 3-second hold (a red fill shows progress), so a pocket or a stray tap can't start it.
      * Then a 5-second countdown with a big CANCEL, then texts + call. A short tap only explains this.
      */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -161,9 +161,18 @@ class MainActivity : Activity() {
         }
     }
 
+    /** After an unanswered SOS call: 5-second countdown with CANCEL, then the next SOS number. */
+    private fun offerNextSosCall() {
+        val number = Sos.takeNext() ?: return
+        val rest = Sos.numbers(this).let { all -> all.drop(all.indexOf(number) + 1) }
+        Ui.countdown(this, SOS_COUNTDOWN_S, { getString(R.string.sos_next, it) }) { Sos.callInTurn(this, number, rest) }
+    }
+
     override fun onResume() {
         super.onResume()
         if (!ready) return
+        Sos.onNoAnswer = { offerNextSosCall() }
+        offerNextSosCall()
         try {
             buildTiles()
             showMissedBanner()
@@ -187,6 +196,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        Sos.onNoAnswer = null
         // Also cancels a pending caregiver timer and the crash-streak reset.
         ui.removeCallbacksAndMessages(null)
         try {
