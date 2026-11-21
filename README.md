@@ -16,9 +16,10 @@ I first made it for my 87-year-old great-grandmother, but every grandparent
 deserves a phone that is easy to use. Android 10+, free, MIT.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Home screen" width="30%">
-  <img src="docs/screenshots/favourites.png" alt="Favourites" width="30%">
-  <img src="docs/screenshots/caregiver.png" alt="Caregiver mode" width="30%">
+  <img src="docs/screenshots/home.png" alt="Home screen" width="23%">
+  <img src="docs/screenshots/favourites.png" alt="Favourites" width="23%">
+  <img src="docs/screenshots/caregiver.png" alt="Caregiver mode" width="23%">
+  <img src="docs/screenshots/reminder.png" alt="Medicine reminder" width="23%">
 </p>
 
 <p align="center"><sub>Names and numbers in the screenshots are made up.</sub></p>
