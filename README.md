@@ -31,6 +31,9 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
 - "Mary called at 14:30 — call back" on the home screen.
 - Warns when the battery is low.
 - Asks "Call Mary?" before every call.
+- Medicine reminders: a full-screen alarm at the times you set.
+- Read aloud: says each button's name out loud (optional).
+- Text size: normal, large or extra large.
 - You choose which other apps get a button (WhatsApp, Viber and others).
 - English, Русский, ქართული.
 - No internet permission. No account, no ads, no tracking.
@@ -49,6 +52,8 @@ More detail: [docs/INSTALL.md](docs/INSTALL.md). Prefer a script?
 
 Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and the
 SOS number. A normal tap does nothing, so it can't be opened by accident.
+
+**Georgian voice for read aloud:** Google's voice has no Georgian. In caregiver mode tap **Install Georgian voice** (installs the free RHVoice app), then **Voice settings**: pick RHVoice and download the Georgian voice (Natia). Russian and English work with the voice the phone already has.
 
 ## Permissions
 
