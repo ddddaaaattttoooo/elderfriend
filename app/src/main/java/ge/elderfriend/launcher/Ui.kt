@@ -187,7 +187,7 @@ object Ui {
         isClickable = true
         isFocusable = false
         contentDescription = if (subtitle.isNullOrEmpty()) label else "$label, $subtitle"
-        setOnClickListener { onClick() }
+        setOnClickListener { Speech.say(ctx, label); onClick() }
         val s = scale(ctx)
         if (icon != null) {
             // White card, big logo, and the name underneath: the logo is
@@ -283,6 +283,7 @@ object Ui {
     /** One option in a [choose] sheet. */
     fun confirm(activity: Activity, question: String, subtitle: String? = null, onYes: () -> Unit) {
         val ctx = activity
+        Speech.say(ctx, question)
         val box = dialogBox(ctx)
         box.addView(
             text(ctx, question, 28f, Color.WHITE, true).apply {
@@ -354,6 +355,7 @@ object Ui {
         dialog.setOnDismissListener { handler.removeCallbacks(tick) }
         cancel.setOnClickListener { dialog.dismiss() }
         dialog.show()
+        Speech.say(ctx, label(seconds))
         handler.postDelayed(tick, 1000)
     }
 

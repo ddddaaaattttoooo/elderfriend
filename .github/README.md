@@ -32,6 +32,7 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
 - "Mary called at 14:30 — call back" on the home screen. Missed calls are red in the Calls list.
 - Warns when the battery is low.
 - Asks "Call Mary?" before every call.
+- Read aloud: says each button's name out loud (optional).
 - Text size: normal, large or extra large.
 - You choose which other apps get a button (WhatsApp, Viber and others).
 - English, Русский, ქართული.
@@ -51,6 +52,8 @@ More detail: [docs/INSTALL.md](../docs/INSTALL.md). Prefer a script?
 
 Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and the
 SOS number. A normal tap does nothing, so it can't be opened by accident.
+
+**Georgian voice for read aloud:** Google's voice has no Georgian. Install the free **RHVoice** app from Google Play, open it and download the Georgian voice (Natia). Elderfriend uses it by itself. Russian and English work with the voice the phone already has.
 
 ## Permissions
 

@@ -153,6 +153,7 @@ class MainActivity : Activity() {
                     if (!fired && event.actionMasked == MotionEvent.ACTION_UP) {
                         val hint = getString(R.string.sos_hold_hint)
                         android.widget.Toast.makeText(this, hint, android.widget.Toast.LENGTH_LONG).show()
+                        Speech.say(this, hint)
                     }
                 }
             }
@@ -219,7 +220,7 @@ class MainActivity : Activity() {
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
 
-    /** Medicine reminders and read aloud were removed in 1.5.0: cancel alarms an older version booked (they show an alarm icon). */
+    /** Medicine reminders were removed in 1.5.0: cancel alarms an older version booked (they show an alarm icon). */
     private fun dropOldReminders() {
         val old = prefs().getString("reminders", null) ?: return
         val am = getSystemService(android.app.AlarmManager::class.java)
@@ -230,7 +231,7 @@ class MainActivity : Activity() {
             )?.let { am.cancel(it); it.cancel() }
         }
         getSystemService(android.app.NotificationManager::class.java).deleteNotificationChannel("medicine")
-        prefs().edit().remove("reminders").remove("read_aloud").apply()
+        prefs().edit().remove("reminders").apply()
     }
 
     private fun installCrashRecorder() {

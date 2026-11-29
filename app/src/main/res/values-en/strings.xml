@@ -85,4 +85,7 @@
     <string name="text_normal">normal</string>
     <string name="text_large">large</string>
     <string name="text_xlarge">extra large</string>
+    <string name="caregiver_read_aloud_on">Read aloud: on</string>
+    <string name="caregiver_read_aloud_off">Read aloud: off</string>
+    <string name="speech_lang" translatable="false">en</string>
 </resources>

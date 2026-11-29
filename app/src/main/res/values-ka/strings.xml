@@ -85,4 +85,7 @@
     <string name="text_normal">ჩვეულებრივი</string>
     <string name="text_large">დიდი</string>
     <string name="text_xlarge">ძალიან დიდი</string>
+    <string name="caregiver_read_aloud_on">ხმამაღლა კითხვა: ჩართ.</string>
+    <string name="caregiver_read_aloud_off">ხმამაღლა კითხვა: გამორთ.</string>
+    <string name="speech_lang" translatable="false">ka</string>
 </resources>

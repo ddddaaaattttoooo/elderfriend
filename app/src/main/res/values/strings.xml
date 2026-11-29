@@ -87,4 +87,7 @@
     <string name="text_normal">обычный</string>
     <string name="text_large">крупный</string>
     <string name="text_xlarge">очень крупный</string>
+    <string name="caregiver_read_aloud_on">Чтение вслух: вкл.</string>
+    <string name="caregiver_read_aloud_off">Чтение вслух: выкл.</string>
+    <string name="speech_lang" translatable="false">ru</string>
 </resources>

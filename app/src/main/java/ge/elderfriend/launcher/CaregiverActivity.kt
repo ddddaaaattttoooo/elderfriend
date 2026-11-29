@@ -114,6 +114,11 @@ class CaregiverActivity : Activity() {
         addButton(card, getString(R.string.caregiver_fav_choose, Favourites.list(this).size), "#FF0E7490") {
             startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_CONTACTS, true))
         }
+        addButton(card, getString(if (Speech.enabled(this)) R.string.caregiver_read_aloud_on else R.string.caregiver_read_aloud_off), "#FF4338CA") {
+            Speech.setEnabled(this, !Speech.enabled(this))
+            Speech.say(this, getString(R.string.caregiver_read_aloud_on))
+            showScreen()
+        }
         val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
         val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.scale(this)) }!!
         addButton(card, getString(R.string.caregiver_text_size, getString(current.second)), "#FF6D28D9") {
