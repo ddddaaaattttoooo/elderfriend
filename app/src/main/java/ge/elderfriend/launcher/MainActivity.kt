@@ -91,7 +91,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = TileStore(this)
-        Reminders.scheduleAll(this) // re-arm in case an alarm was lost (force stop, clock change)
+        dropOldReminders()
         installCrashRecorder()
 
         try {
@@ -153,7 +153,6 @@ class MainActivity : Activity() {
                     if (!fired && event.actionMasked == MotionEvent.ACTION_UP) {
                         val hint = getString(R.string.sos_hold_hint)
                         android.widget.Toast.makeText(this, hint, android.widget.Toast.LENGTH_LONG).show()
-                        Speech.say(this, hint)
                     }
                 }
             }
@@ -161,18 +160,9 @@ class MainActivity : Activity() {
         }
     }
 
-    /** After an unanswered SOS call: 5-second countdown with CANCEL, then the next SOS number. */
-    private fun offerNextSosCall() {
-        val number = Sos.takeNext() ?: return
-        val rest = Sos.numbers(this).let { all -> all.drop(all.indexOf(number) + 1) }
-        Ui.countdown(this, SOS_COUNTDOWN_S, { getString(R.string.sos_next, it) }) { Sos.callInTurn(this, number, rest) }
-    }
-
     override fun onResume() {
         super.onResume()
         if (!ready) return
-        Sos.onNoAnswer = { offerNextSosCall() }
-        offerNextSosCall()
         try {
             buildTiles()
             showMissedBanner()
@@ -196,7 +186,6 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        Sos.onNoAnswer = null
         // Also cancels a pending caregiver timer and the crash-streak reset.
         ui.removeCallbacksAndMessages(null)
         try {
@@ -229,6 +218,20 @@ class MainActivity : Activity() {
     }
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
+
+    /** Medicine reminders and read aloud were removed in 1.5.0: cancel alarms an older version booked (they show an alarm icon). */
+    private fun dropOldReminders() {
+        val old = prefs().getString("reminders", null) ?: return
+        val am = getSystemService(android.app.AlarmManager::class.java)
+        old.split(',').mapNotNull { it.toIntOrNull() }.forEach { minutes ->
+            android.app.PendingIntent.getBroadcast(
+                this, minutes, Intent().setClassName(packageName, "ge.elderfriend.launcher.ReminderReceiver"),
+                android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE
+            )?.let { am.cancel(it); it.cancel() }
+        }
+        getSystemService(android.app.NotificationManager::class.java).deleteNotificationChannel("medicine")
+        prefs().edit().remove("reminders").remove("read_aloud").apply()
+    }
 
     private fun installCrashRecorder() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -476,11 +479,17 @@ class MainActivity : Activity() {
             return (wideAt + cols - 1) / cols + 1 + (after + cols - 1) / cols
         }
         fun fitFor(cols: Int) = rowsFor(cols).let { if (it == 0) 0 else scroll.height / it - 2 * margin }
-        // 2 columns keeps the rows Call/Contacts, Missed/Recent, Camera/Messages; 3 only if crowded.
+        // 2 columns keeps the rows Call/Contacts, Calls/Camera, Messages; 3 only if crowded.
         val cols = if (fitFor(2) >= Ui.dp(this, 80)) 2 else 3
         grid.columnCount = cols
         val tileHeight = maxOf(fitFor(cols), Ui.dp(this, 72))
-        for (spec in specs) {
+        // The tile just before the full-width row stretches over any empty cells, so no gap is left.
+        fun span(i: Int): Int = when {
+            specs[i].id == WIDE -> cols
+            i == wideAt - 1 -> cols - i % cols
+            else -> 1
+        }
+        for ((i, spec) in specs.withIndex()) {
             val icon = if (spec.pkg != null) {
                 Apps.icon(this, spec.pkg)
             } else {
@@ -501,7 +510,7 @@ class MainActivity : Activity() {
                     Ui.info(this, getString(R.string.unknown))
                 }
             }
-            val missed = if (spec.id == "missed") {
+            val missed = if (spec.id == "calls") {
                 CallLogs.missedSince(this, prefs().getLong("missed_seen", 0L))
             } else {
                 0
@@ -522,7 +531,7 @@ class MainActivity : Activity() {
             }
             val lp = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED),
-                GridLayout.spec(GridLayout.UNDEFINED, if (spec.id == WIDE) cols else 1, 1f)
+                GridLayout.spec(GridLayout.UNDEFINED, span(i), 1f)
             )
             lp.width = 0
             lp.height = tileHeight
@@ -550,9 +559,7 @@ class MainActivity : Activity() {
             banner.text = "📞 " + getString(R.string.missed_banner_many, missed.name, people - 1)
             banner.visibility = View.VISIBLE
             banner.setOnClickListener {
-                startActivity(
-                    Intent(this, CallsActivity::class.java).putExtra(CallsActivity.EXTRA_MODE, CallsActivity.MODE_MISSED)
-                )
+                startActivity(Intent(this, CallsActivity::class.java))
             }
             return
         }
@@ -584,17 +591,9 @@ class MainActivity : Activity() {
             iconRes = R.drawable.ic_tile_contacts) { a ->
             a.startActivity(Intent(a, ContactsActivity::class.java))
         },
-        TileSpec("missed", getString(R.string.tile_missed), Color.parseColor("#FFA32B26"),
-            iconRes = R.drawable.ic_tile_missed) { a ->
-            a.startActivity(
-                Intent(a, CallsActivity::class.java).putExtra(CallsActivity.EXTRA_MODE, CallsActivity.MODE_MISSED)
-            )
-        },
-        TileSpec("recent", getString(R.string.tile_recent), Color.parseColor("#FF1F6E5A"),
+        TileSpec("calls", getString(R.string.tile_calls), Color.parseColor("#FF1F6E5A"),
             iconRes = R.drawable.ic_tile_recent) { a ->
-            a.startActivity(
-                Intent(a, CallsActivity::class.java).putExtra(CallsActivity.EXTRA_MODE, CallsActivity.MODE_RECENT)
-            )
+            a.startActivity(Intent(a, CallsActivity::class.java))
         },
         TileSpec("camera", getString(R.string.tile_camera), Color.parseColor("#FF8A4B00"),
             iconRes = R.drawable.ic_tile_camera) { a ->

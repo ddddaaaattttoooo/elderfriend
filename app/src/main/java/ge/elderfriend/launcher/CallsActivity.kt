@@ -14,34 +14,23 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * One screen for the two things she actually needs: the calls she missed and
- * the people who call her most recently. Opened from two home tiles; the mode
- * only changes the query and the title.
+ * Recent calls, newest first. Missed calls are red and say so, so one screen covers
+ * both "who called me" and "whom did I miss". Opening it counts the missed calls as seen.
  */
 class CallsActivity : Activity() {
 
-    companion object {
-        const val EXTRA_MODE = "mode"
-        const val MODE_RECENT = "recent"
-        const val MODE_MISSED = "missed"
-    }
-
     private val requestCode = 2
 
-    private data class Entry(val label: String, val number: String, val time: String)
+    private data class Entry(val label: String, val number: String, val time: String, val missed: Boolean)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showScreen()
     }
 
-    private fun missed(): Boolean = intent.getStringExtra(EXTRA_MODE) == MODE_MISSED
-
     private fun showScreen() {
-        if (missed()) {
-            getSharedPreferences("elder", MODE_PRIVATE).edit()
-                .putLong("missed_seen", System.currentTimeMillis()).apply()
-        }
+        getSharedPreferences("elder", MODE_PRIVATE).edit()
+            .putLong("missed_seen", System.currentTimeMillis()).apply()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_home)
@@ -50,7 +39,7 @@ class CallsActivity : Activity() {
         root.addView(
             Ui.text(
                 this,
-                getString(if (missed()) R.string.missed_title else R.string.recent_title),
+                getString(R.string.recent_title),
                 26f,
                 Color.parseColor("#FFB9C6D2")
             ),
@@ -60,7 +49,7 @@ class CallsActivity : Activity() {
             )
         )
 
-        val entries = loadCalls(if (missed()) CallLog.Calls.MISSED_TYPE else null)
+        val entries = loadCalls()
         if (entries.isEmpty()) {
             val granted = checkSelfPermission(Manifest.permission.READ_CALL_LOG) ==
                 PackageManager.PERMISSION_GRANTED
@@ -68,7 +57,7 @@ class CallsActivity : Activity() {
                 if (granted) {
                     Ui.text(
                         this,
-                        getString(if (missed()) R.string.no_missed else R.string.no_recent),
+                        getString(R.string.no_recent),
                         26f,
                         Color.parseColor("#FFB9C6D2"),
                         true
@@ -92,17 +81,13 @@ class CallsActivity : Activity() {
             val margin = Ui.dp(this, 5)
             val columns = 1
             val tileHeight = Ui.dp(this, 116)
-            val colors = if (missed()) {
-                intArrayOf(Color.parseColor("#FFA32B26"), Color.parseColor("#FF7F1D1A"))
-            } else {
-                intArrayOf(Color.parseColor("#FF146C3A"), Color.parseColor("#FF0B4F9C"))
-            }
+            val colors = intArrayOf(Color.parseColor("#FF146C3A"), Color.parseColor("#FF0B4F9C"))
             entries.forEachIndexed { index, entry ->
                 val tile = Ui.tile(
                     this,
                     entry.label,
-                    colors[(index / columns) % colors.size],
-                    subtitle = if (missed()) {
+                    if (entry.missed) Color.parseColor("#FFA32B26") else colors[(index / columns) % colors.size],
+                    subtitle = if (entry.missed) {
                         getString(R.string.missed_mark) + " · " + entry.time
                     } else {
                         entry.time
@@ -161,7 +146,7 @@ class CallsActivity : Activity() {
     }
 
     /** Newest first, at most 60 rows; names resolved once per number. */
-    private fun loadCalls(onlyType: Int?): List<Entry> {
+    private fun loadCalls(): List<Entry> {
         if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) !=
             PackageManager.PERMISSION_GRANTED
         ) return emptyList()
@@ -177,13 +162,14 @@ class CallsActivity : Activity() {
                     CallLog.Calls.DATE,
                     CallLog.Calls.TYPE
                 ),
-                if (onlyType != null) "${CallLog.Calls.TYPE} = ?" else null,
-                if (onlyType != null) arrayOf(onlyType.toString()) else null,
+                null,
+                null,
                 "${CallLog.Calls.DATE} DESC"
             )?.use { c ->
                 val nameIdx = c.getColumnIndex(CallLog.Calls.CACHED_NAME)
                 val numIdx = c.getColumnIndex(CallLog.Calls.NUMBER)
                 val dateIdx = c.getColumnIndex(CallLog.Calls.DATE)
+                val typeIdx = c.getColumnIndex(CallLog.Calls.TYPE)
                 while (c.moveToNext() && out.size < 60) {
                     val number = c.getString(numIdx) ?: continue
                     if (number.isBlank()) continue
@@ -198,7 +184,8 @@ class CallsActivity : Activity() {
                         Entry(
                             label?.takeIf { it.isNotBlank() } ?: number,
                             number,
-                            fmt.format(Date(c.getLong(dateIdx)))
+                            fmt.format(Date(c.getLong(dateIdx))),
+                            c.getInt(typeIdx) == CallLog.Calls.MISSED_TYPE
                         )
                     )
                 }

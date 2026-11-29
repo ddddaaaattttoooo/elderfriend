@@ -45,11 +45,8 @@
     <string name="call_question">Позвонить: %1$s?</string>
     <string name="call_phone">Обычный звонок</string>
     <string name="cancel">Отмена</string>
-    <string name="tile_missed">Пропущенные</string>
-    <string name="tile_recent">Недавние</string>
-    <string name="missed_title">Пропущенные звонки</string>
+    <string name="tile_calls">Звонки</string>
     <string name="recent_title">Последние звонки</string>
-    <string name="no_missed">Нет пропущенных звонков</string>
     <string name="no_recent">Нет звонков</string>
     <string name="missed_mark">Пропущен</string>
     <string name="setup_title">Добро пожаловать в Elderfriend</string>
@@ -74,10 +71,7 @@
     <string name="sos_hold_hint">Нажмите и держите кнопку SOS, чтобы позвать на помощь</string>
     <string name="sos_countdown">Зову на помощь через %1$d…</string>
     <string name="sos_cancel">ОТМЕНА</string>
-    <string name="sos_next">Нет ответа. Звоню следующему через %1$d…</string>
-    <string name="caregiver_sos_hint_first">Номер 1 (SMS и первый звонок; пусто = выкл.)</string>
-    <string name="caregiver_sos_hint_more">Номер %1$d (SMS; звонок, если не ответят)</string>
-    <string name="caregiver_sos_explain">SMS с местом получат все номера. Сначала звонок номеру 1; если не ответят — следующему.</string>
+    <string name="caregiver_sos_explain">На этот номер придёт SMS с местоположением, затем будет звонок.</string>
     <string name="caregiver_sos_set">Номер SOS</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">Телефон на %1$d%% — пожалуйста, поставьте на зарядку</string>
@@ -89,19 +83,8 @@
     <string name="contacts_note">Отметьте людей, которым звонят чаще всего. Они появятся в «Избранных» на главном экране.</string>
     <string name="tile_favourites">Избранные</string>
     <string name="caregiver_update">Проверить обновления (%1$s)</string>
-    <string name="reminder_channel">Лекарства</string>
-    <string name="reminder_title">Пора принять лекарство</string>
-    <string name="reminder_ok">Принял(а)</string>
-    <string name="reminder_add">Добавить время</string>
-    <string name="caregiver_reminders">Напоминания о лекарствах (%1$d)</string>
-    <string name="caregiver_reminders_title">Нажмите на время, чтобы удалить</string>
-    <string name="caregiver_read_aloud_on">Чтение вслух: вкл.</string>
-    <string name="caregiver_read_aloud_off">Чтение вслух: выкл.</string>
     <string name="caregiver_text_size">Размер текста: %1$s</string>
     <string name="text_normal">обычный</string>
     <string name="text_large">крупный</string>
     <string name="text_xlarge">очень крупный</string>
-    <string name="speech_lang" translatable="false">ru</string>
-    <string name="caregiver_voice_install">Установить грузинский голос</string>
-    <string name="caregiver_voice_settings">Скачать грузинский голос (RHVoice)</string>
 </resources>

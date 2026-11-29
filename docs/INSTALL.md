@@ -31,7 +31,7 @@ phone itself:
 |---|---|
 | Contacts | the contact list and calling by name |
 | Phone | placing the call after the confirmation |
-| Call log | the Missed and Recent screens and the red missed-call badge |
+| Call log | the Calls screen and the red missed-call badge |
 
 If a permission was declined, open **Settings → Apps → Elderfriend →
 Permissions** and allow it there. The two call tiles stay usable; the lists

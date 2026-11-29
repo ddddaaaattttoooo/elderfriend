@@ -98,7 +98,7 @@ open Elderfriend's Camera tile and the system Settings and check both.
 
 Walk me through this on the phone: call the phone from another number, answer
 it, open Contacts and call someone back, send and receive an SMS, take a photo,
-open the missed-calls list, and restart the phone to confirm Elderfriend comes
+open the Calls list, and restart the phone to confirm Elderfriend comes
 back by itself. If any step fails, help me fix it before finishing.
 
 ---

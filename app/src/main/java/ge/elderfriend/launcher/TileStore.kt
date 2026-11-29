@@ -11,7 +11,10 @@ class TileStore(ctx: Context) {
     private val ctx = ctx.applicationContext
     private val prefs = this.ctx.getSharedPreferences("elder", Context.MODE_PRIVATE)
 
-    fun visible(id: String): Boolean = prefs.getBoolean("tile_$id", true)
+    fun visible(id: String): Boolean =
+        // "calls" replaced the Missed and Recent tiles in 1.5.0: hidden only if both were hidden.
+        if (id == "calls" && !prefs.contains("tile_calls")) visible("missed") || visible("recent")
+        else prefs.getBoolean("tile_$id", true)
 
     fun setVisible(id: String, visible: Boolean) {
         prefs.edit().putBoolean("tile_$id", visible).apply()
@@ -40,7 +43,7 @@ class TileStore(ctx: Context) {
         private const val KEY_APPS = "apps"
 
         /** Order matters: this is the on-screen order, 2 per row. */
-        val BUILT_IN = listOf("call", "contacts", "missed", "recent", "camera", "messages")
+        val BUILT_IN = listOf("call", "contacts", "calls", "camera", "messages")
 
         private val LEGACY = listOf(
             "facebook" to Apps.FACEBOOK,

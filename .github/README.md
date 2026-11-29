@@ -19,21 +19,19 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
   <img src="../docs/screenshots/home.png" alt="Home screen" width="23%">
   <img src="../docs/screenshots/favourites.png" alt="Favourites" width="23%">
   <img src="../docs/screenshots/caregiver.png" alt="Caregiver mode" width="23%">
-  <img src="../docs/screenshots/reminder.png" alt="Medicine reminder" width="23%">
+  <img src="../docs/screenshots/calls.png" alt="Calls" width="23%">
 </p>
 
 <p align="center"><sub>Names and numbers in the screenshots are made up.</sub></p>
 
 ## What it does
 
-- Big buttons for Call, Contacts, Missed, Recent, Camera and Messages.
+- Big buttons for Call, Contacts, Calls, Camera and Messages.
 - Favourites: one button per important person.
-- SOS: hold it for 3 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to up to 3 family members and calls the first one; if nobody answers, it calls the next.
-- "Mary called at 14:30 — call back" on the home screen.
+- SOS: hold it for 3 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to one family member and calls them.
+- "Mary called at 14:30 — call back" on the home screen. Missed calls are red in the Calls list.
 - Warns when the battery is low.
 - Asks "Call Mary?" before every call.
-- Medicine reminders: a full-screen alarm at the times you set.
-- Read aloud: says each button's name out loud (optional).
 - Text size: normal, large or extra large.
 - You choose which other apps get a button (WhatsApp, Viber and others).
 - English, Русский, ქართული.
@@ -51,10 +49,8 @@ More detail: [docs/INSTALL.md](../docs/INSTALL.md). Prefer a script?
 
 ## Caregiver mode
 
-Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and up to
-3 SOS numbers. A normal tap does nothing, so it can't be opened by accident.
-
-**Georgian voice for read aloud:** Google's voice has no Georgian. In caregiver mode tap **Install Georgian voice** (installs the free RHVoice app), then **Download the Georgian voice** and pick Natia in RHVoice. No other setup: Elderfriend uses RHVoice for Georgian by itself. Russian and English work with the voice the phone already has.
+Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and the
+SOS number. A normal tap does nothing, so it can't be opened by accident.
 
 ## Permissions
 
@@ -62,7 +58,7 @@ Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and up to
 |---|---|
 | Contacts | show names and numbers |
 | Phone | make calls, show signal |
-| Call log | Missed and Recent lists |
+| Call log | Calls list and missed-call reminder |
 | Location, SMS | SOS only, asked only after an SOS number is set |
 
 The app has **no internet permission**. It can't go online.

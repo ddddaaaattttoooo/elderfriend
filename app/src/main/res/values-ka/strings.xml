@@ -43,11 +43,8 @@
     <string name="call_question">დავურეკოთ %1$s?</string>
     <string name="call_phone">ჩვეულებრივი ზარი</string>
     <string name="cancel">გაუქმება</string>
-    <string name="tile_missed">გამოტოვებული</string>
-    <string name="tile_recent">ბოლოს შემოსული ზარები</string>
-    <string name="missed_title">გამოტოვებული ზარები</string>
+    <string name="tile_calls">ზარები</string>
     <string name="recent_title">ბოლო ზარები</string>
-    <string name="no_missed">გამოტოვებული ზარი არ არის</string>
     <string name="no_recent">ზარები არ არის</string>
     <string name="missed_mark">გამოტოვებული</string>
     <string name="setup_title">მოგესალმებით Elderfriend-ში</string>
@@ -72,10 +69,7 @@
     <string name="sos_hold_hint">დახმარების გამოსაძახებლად SOS ღილაკს დააჭირეთ და არ აუშვათ</string>
     <string name="sos_countdown">დახმარების გამოძახება %1$d წამში…</string>
     <string name="sos_cancel">გაუქმება</string>
-    <string name="sos_next">პასუხი არ არის. შემდეგს ვურეკავ %1$d წამში…</string>
-    <string name="caregiver_sos_hint_first">ნომერი 1 (SMS, პირველი ზარი; ცარიელი = გამორთ.)</string>
-    <string name="caregiver_sos_hint_more">ნომერი %1$d (SMS; ზარი, თუ არ უპასუხეს)</string>
-    <string name="caregiver_sos_explain">ყველა ნომერი მიიღებს SMS-ს ადგილმდებარეობით. ჯერ ნომერ 1-ს დაურეკავს; თუ არ უპასუხა, შემდეგს.</string>
+    <string name="caregiver_sos_explain">ამ ნომერზე გაიგზავნება SMS ადგილმდებარეობით, შემდეგ დაირეკება.</string>
     <string name="caregiver_sos_set">SOS ნომერი</string>
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">ტელეფონი %1$d%%-ზეა — გთხოვთ, დატენოთ</string>
@@ -87,19 +81,8 @@
     <string name="contacts_note">მონიშნეთ ადამიანები, ვისაც ყველაზე ხშირად ურეკავს. ისინი გამოჩნდებიან „რჩეულებში“ მთავარ ეკრანზე.</string>
     <string name="tile_favourites">რჩეულები</string>
     <string name="caregiver_update">განახლების შემოწმება (%1$s)</string>
-    <string name="reminder_channel">წამლები</string>
-    <string name="reminder_title">წამლის მიღების დროა</string>
-    <string name="reminder_ok">მივიღე</string>
-    <string name="reminder_add">დროის დამატება</string>
-    <string name="caregiver_reminders">წამლის შეხსენებები (%1$d)</string>
-    <string name="caregiver_reminders_title">დააჭირეთ დროს წასაშლელად</string>
-    <string name="caregiver_read_aloud_on">ხმამაღლა კითხვა: ჩართ.</string>
-    <string name="caregiver_read_aloud_off">ხმამაღლა კითხვა: გამორთ.</string>
     <string name="caregiver_text_size">ტექსტის ზომა: %1$s</string>
     <string name="text_normal">ჩვეულებრივი</string>
     <string name="text_large">დიდი</string>
     <string name="text_xlarge">ძალიან დიდი</string>
-    <string name="speech_lang" translatable="false">ka</string>
-    <string name="caregiver_voice_install">ქართული ხმის დაყენება</string>
-    <string name="caregiver_voice_settings">ქართული ხმის ჩამოტვირთვა (RHVoice)</string>
 </resources>
