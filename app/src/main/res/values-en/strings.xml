@@ -55,7 +55,9 @@
     <string name="setup_tiles_note">Tick the buttons that should appear on the home screen.</string>
     <string name="setup_home_note">Make Elderfriend the default home app so it opens when the phone starts.</string>
     <string name="caregiver_intro">The screen for the family. Nothing here changes anything permanently.</string>
-    <string name="caregiver_actions">Actions</string>
+    <string name="group_phone">Phone</string>
+    <string name="group_home">Home screen</string>
+    <string name="group_safety">Safety</string>
     <string name="caregiver_apps">Apps on the home screen</string>
     <string name="choose_apps">Choose apps</string>
     <string name="apps_note">Tick the apps your family member uses. They appear on the home screen with their own icon.</string>
@@ -74,6 +76,7 @@
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">Phone is at %1$d%% — please charge it</string>
     <string name="missed_banner">%1$s called at %2$s — call back</string>
+    <string name="missed_banner_day">%1$s called %2$s at %3$s — call back</string>
     <string name="missed_banner_repeat">You missed %2$d calls from %1$s — call back</string>
     <string name="missed_banner_many">%1$s and %2$d more called — see list</string>
     <string name="caregiver_fav_choose">Favourite contacts (%1$d)</string>

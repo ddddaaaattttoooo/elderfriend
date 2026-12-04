@@ -361,9 +361,11 @@ class MainActivity : Activity() {
         batteryView?.text = if (level < 0) "" else
             "${level * 100 / scale}%" + if (charging) " ⚡" else ""
         val pct = level * 100 / scale
+        val low = level >= 0 && pct <= 20 && !charging
+        batteryView?.setTextColor(if (low) 0xFFFF6B6B.toInt() else 0xFFFFFFFF.toInt())  // red while low, like the banner
         findViewById<TextView>(R.id.battery_banner)?.apply {
             text = "🔋 " + getString(R.string.battery_low, pct)
-            visibility = if (level >= 0 && pct <= 20 && !charging) View.VISIBLE else View.GONE
+            visibility = if (low) View.VISIBLE else View.GONE
         }
     }
 
@@ -484,10 +486,11 @@ class MainActivity : Activity() {
         val cols = if (fitFor(2) >= Ui.dp(this, 80)) 2 else 3
         grid.columnCount = cols
         val tileHeight = maxOf(fitFor(cols), Ui.dp(this, 72))
-        // The tile just before the full-width row stretches over any empty cells, so no gap is left.
+        // The tile just before the full-width row, and the very last tile, stretch over any empty cells,
+        // so no gap is left.
         fun span(i: Int): Int = when {
             specs[i].id == WIDE -> cols
-            i == wideAt - 1 -> cols - i % cols
+            i == wideAt - 1 || i == specs.lastIndex -> cols - i % cols
             else -> 1
         }
         for ((i, spec) in specs.withIndex()) {
@@ -564,13 +567,17 @@ class MainActivity : Activity() {
             }
             return
         }
-        val time = android.text.format.DateUtils.formatSameDayTime(
-            missed.date, System.currentTimeMillis(), java.text.DateFormat.SHORT, java.text.DateFormat.SHORT
-        )
-        banner.text = "📞 " + if (calls.size > 1) {
-            getString(R.string.missed_banner_repeat, missed.name, calls.size)
-        } else {
-            getString(R.string.missed_banner, missed.name, time)
+        // "at 16:12" today; "yesterday at 16:12" / "2 days ago at …" later, never a bare 11/20/26
+        val time = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(missed.date))
+        val now = System.currentTimeMillis()
+        val today = android.text.format.DateUtils.isToday(missed.date)
+        val day = android.text.format.DateUtils.getRelativeTimeSpanString(
+            missed.date, now, android.text.format.DateUtils.DAY_IN_MILLIS
+        ).toString().let { d -> if (d.any(Char::isDigit)) d else d.lowercase() }  // "Yesterday" -> "yesterday", keep "Nov 20"
+        banner.text = "📞 " + when {
+            calls.size > 1 -> getString(R.string.missed_banner_repeat, missed.name, calls.size)
+            today -> getString(R.string.missed_banner, missed.name, time)
+            else -> getString(R.string.missed_banner_day, missed.name, day, time)
         }
         banner.visibility = View.VISIBLE
         banner.setOnClickListener {

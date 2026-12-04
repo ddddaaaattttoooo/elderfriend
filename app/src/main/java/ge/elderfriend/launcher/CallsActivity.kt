@@ -9,9 +9,7 @@ import android.provider.CallLog
 import android.provider.ContactsContract
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Recent calls, newest first. Missed calls are red and say so, so one screen covers
@@ -152,7 +150,14 @@ class CallsActivity : Activity() {
         ) return emptyList()
         val out = mutableListOf<Entry>()
         val names = HashMap<String, String?>()
-        val fmt = SimpleDateFormat("dd.MM HH:mm", Locale.getDefault())
+        // "today 16:12", "yesterday 9:00 AM", "2 days ago …": words instead of "20.11 08:58"
+        val timeFmt = android.text.format.DateFormat.getTimeFormat(this)
+        fun whenText(ms: Long): String {
+            val day = android.text.format.DateUtils.getRelativeTimeSpanString(
+                ms, System.currentTimeMillis(), android.text.format.DateUtils.DAY_IN_MILLIS
+            ).toString().let { d -> if (d.any(Char::isDigit)) d else d.lowercase() }
+            return day + " " + timeFmt.format(Date(ms))
+        }
         try {
             contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
@@ -184,7 +189,7 @@ class CallsActivity : Activity() {
                         Entry(
                             label?.takeIf { it.isNotBlank() } ?: number,
                             number,
-                            fmt.format(Date(c.getLong(dateIdx))),
+                            whenText(c.getLong(dateIdx)),
                             c.getInt(typeIdx) == CallLog.Calls.MISSED_TYPE
                         )
                     )

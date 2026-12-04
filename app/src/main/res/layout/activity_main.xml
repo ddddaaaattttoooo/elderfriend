@@ -51,13 +51,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:textColor="#FFDDDDDD"
-                android:textSize="18sp" />
+                android:textColor="#FFFFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
 
             <ge.elderfriend.launcher.SignalBars
                 android:id="@+id/signal"
-                android:layout_width="34dp"
-                android:layout_height="20dp"
+                android:layout_width="44dp"
+                android:layout_height="26dp"
                 android:layout_marginStart="16dp" />
 
             <TextView

@@ -55,7 +55,9 @@
     <string name="setup_tiles_note">მონიშნეთ ღილაკები, რომლებიც უნდა იყოს მთავარ ეკრანზე.</string>
     <string name="setup_home_note">გახადეთ Elderfriend მთავარი ეკრანი, რომ ტელეფონის ჩართვისას გაიხსნას.</string>
     <string name="caregiver_intro">ოჯახის ეკრანი. აქ არაფერი იცვლება შეუქცევადად.</string>
-    <string name="caregiver_actions">მოქმედებები</string>
+    <string name="group_phone">ტელეფონი</string>
+    <string name="group_home">მთავარი ეკრანი</string>
+    <string name="group_safety">უსაფრთხოება</string>
     <string name="caregiver_apps">აპები მთავარ ეკრანზე</string>
     <string name="choose_apps">აპების არჩევა</string>
     <string name="apps_note">მონიშნეთ აპები, რომლებსაც თქვენი ახლობელი იყენებს. ისინი მთავარ ეკრანზე საკუთარი ხატულით გამოჩნდება.</string>
@@ -74,6 +76,7 @@
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">ტელეფონი %1$d%%-ზეა — გთხოვთ, დატენოთ</string>
     <string name="missed_banner">%1$s დაგირეკათ %2$s-ზე — გადარეკვა</string>
+    <string name="missed_banner_day">%1$s დაგირეკათ %2$s, %3$s-ზე — გადარეკვა</string>
     <string name="missed_banner_repeat">%1$s დაგირეკათ %2$d-ჯერ — გადარეკვა</string>
     <string name="missed_banner_many">%1$s და კიდევ %2$d დაგირეკათ — ნახვა</string>
     <string name="caregiver_fav_choose">რჩეული კონტაქტები (%1$d)</string>

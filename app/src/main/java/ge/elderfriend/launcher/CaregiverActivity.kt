@@ -89,42 +89,50 @@ class CaregiverActivity : Activity() {
 
     private fun actionsCard(): LinearLayout {
         val card = Ui.card(this)
-        card.addView(Ui.sectionTitle(this, getString(R.string.caregiver_actions)))
-        addButton(card, getString(R.string.restart), "#FF7A2E00") {
+        // Grouped so a caregiver finds things by topic; only SOS (red) and missing permissions (amber) stand out.
+        card.addView(Ui.sectionTitle(this, getString(R.string.group_phone)))
+        addButton(card, getString(R.string.caregiver_settings), NEUTRAL) {
+            safeStart(Intent(android.provider.Settings.ACTION_SETTINGS))
+        }
+        addButton(card, getString(R.string.caregiver_play_store), NEUTRAL) {
+            Apps.launchOrSay(this, Apps.PLAY_STORE, getString(R.string.caregiver_play_store))
+        }
+        if (Apps.isInstalled(this, Apps.AURORA)) {
+            addButton(card, getString(R.string.caregiver_aurora), NEUTRAL) {
+                Apps.launchOrSay(this, Apps.AURORA, getString(R.string.caregiver_aurora))
+            }
+        }
+        // No INTERNET permission: the browser shows the latest release and downloads the APK.
+        val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { null }
+        addButton(card, getString(R.string.caregiver_update, version.orEmpty()), NEUTRAL) {
+            safeStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://gitlab.com/ddddaaaattttoooo/elderfriend/-/releases/permalink/latest")))
+        }
+        card.addView(Ui.sectionTitle(this, getString(R.string.group_home)))
+        addButton(card, getString(R.string.restart), NEUTRAL) {
             val home = Intent(this, MainActivity::class.java).addFlags(
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
             )
             startActivity(home)
             finish()
         }
-        addButton(card, getString(R.string.caregiver_settings), "#FF0B4F9C") {
-            safeStart(Intent(android.provider.Settings.ACTION_SETTINGS))
-        }
-        addButton(card, getString(R.string.caregiver_home), "#FF5B3A9C") {
+        addButton(card, getString(R.string.caregiver_home), NEUTRAL) {
             safeStart(Intent(android.provider.Settings.ACTION_HOME_SETTINGS))
         }
-        addButton(card, getString(R.string.caregiver_play_store), "#FF1E6E8C") {
-            Apps.launchOrSay(this, Apps.PLAY_STORE, getString(R.string.caregiver_play_store))
-        }
-        if (Apps.isInstalled(this, Apps.AURORA)) {
-            addButton(card, getString(R.string.caregiver_aurora), "#FF10603C") {
-                Apps.launchOrSay(this, Apps.AURORA, getString(R.string.caregiver_aurora))
-            }
-        }
-        addButton(card, getString(R.string.caregiver_fav_choose, Favourites.list(this).size), "#FF0E7490") {
+        addButton(card, getString(R.string.caregiver_fav_choose, Favourites.list(this).size), NEUTRAL) {
             startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_CONTACTS, true))
         }
-        addButton(card, getString(if (Speech.enabled(this)) R.string.caregiver_read_aloud_on else R.string.caregiver_read_aloud_off), "#FF4338CA") {
+        val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
+        val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.scale(this)) }!!
+        addButton(card, getString(R.string.caregiver_text_size, getString(current.second)), NEUTRAL) {
+            Ui.setScale(this, sizes[(sizes.indexOf(current) + 1) % sizes.size].first)
+            showScreen()
+        }
+        addButton(card, getString(if (Speech.enabled(this)) R.string.caregiver_read_aloud_on else R.string.caregiver_read_aloud_off), NEUTRAL) {
             Speech.setEnabled(this, !Speech.enabled(this))
             Speech.say(this, getString(R.string.caregiver_read_aloud_on))
             showScreen()
         }
-        val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
-        val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.scale(this)) }!!
-        addButton(card, getString(R.string.caregiver_text_size, getString(current.second)), "#FF6D28D9") {
-            Ui.setScale(this, sizes[(sizes.indexOf(current) + 1) % sizes.size].first)
-            showScreen()
-        }
+        card.addView(Ui.sectionTitle(this, getString(R.string.group_safety)))
         val sosNumber = Sos.number(this)
         addButton(
             card,
@@ -139,7 +147,7 @@ class CaregiverActivity : Activity() {
             Manifest.permission.READ_PHONE_STATE
         ) + (if (sosNumber.isEmpty()) emptyList() else Sos.PERMISSIONS)).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) {
-            addButton(card, "✓ " + getString(R.string.caregiver_permissions), "#FF1F8A4C") {
+            addButton(card, "✓ " + getString(R.string.caregiver_permissions), NEUTRAL) {
                 Ui.info(this, getString(R.string.caregiver_permissions) + ": OK")
             }
         } else {
@@ -147,12 +155,7 @@ class CaregiverActivity : Activity() {
                 requestPermissions(missing.toTypedArray(), 1)
             }
         }
-        // No INTERNET permission: the browser shows the latest release and downloads the APK.
-        val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { null }
-        addButton(card, getString(R.string.caregiver_update, version.orEmpty()), "#FF334155") {
-            safeStart(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://gitlab.com/ddddaaaattttoooo/elderfriend/-/releases/permalink/latest")))
-        }
-        addButton(card, getString(R.string.close), "#FF374151") { finish() }
+        addButton(card, getString(R.string.close), NEUTRAL) { finish() }
         return card
     }
 
@@ -185,6 +188,9 @@ class CaregiverActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         showScreen()
     }
+
+    /** Plain actions share one colour; only SOS (red) and missing permissions (amber) stand out. */
+    private val NEUTRAL = "#FF334155"
 
     private fun addButton(parent: LinearLayout, label: String, color: String, onClick: () -> Unit) {
         parent.addView(

@@ -57,7 +57,9 @@
     <string name="setup_tiles_note">Отметьте кнопки, которые должны быть на главном экране.</string>
     <string name="setup_home_note">Сделайте Elderfriend домашним экраном, чтобы он открывался при включении телефона.</string>
     <string name="caregiver_intro">Экран для семьи. Здесь ничего не меняется безвозвратно.</string>
-    <string name="caregiver_actions">Действия</string>
+    <string name="group_phone">Телефон</string>
+    <string name="group_home">Главный экран</string>
+    <string name="group_safety">Безопасность</string>
     <string name="caregiver_apps">Приложения на главном экране</string>
     <string name="choose_apps">Выбрать приложения</string>
     <string name="apps_note">Отметьте приложения, которыми пользуется ваш близкий. Они появятся на главном экране со своей иконкой.</string>
@@ -76,6 +78,7 @@
     <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">Телефон на %1$d%% — пожалуйста, поставьте на зарядку</string>
     <string name="missed_banner">%1$s звонил(а) в %2$s — перезвонить</string>
+    <string name="missed_banner_day">%1$s звонил(а) %2$s в %3$s — перезвонить</string>
     <string name="missed_banner_repeat">Пропущено звонков от %1$s: %2$d — перезвонить</string>
     <string name="missed_banner_many">%1$s и ещё %2$d звонили — посмотреть</string>
     <string name="caregiver_fav_choose">Избранные контакты (%1$d)</string>
