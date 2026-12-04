@@ -65,6 +65,8 @@
     <string name="apps_note">Отметьте приложения, которыми пользуется ваш близкий. Они появятся на главном экране со своей иконкой.</string>
     <string name="no_apps_chosen">Приложения ещё не выбраны.</string>
     <string name="search">Поиск</string>
+    <string name="add_number">Добавить %1$s</string>
+    <string name="add_number_name">Имя (можно оставить пустым)</string>
     <string name="apps_chosen">Выбрано: %1$d</string>
     <string name="tile_sos">SOS</string>
     <string name="sos_sending">Отправляю место…</string>

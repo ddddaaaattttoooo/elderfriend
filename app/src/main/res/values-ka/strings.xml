@@ -63,6 +63,8 @@
     <string name="apps_note">მონიშნეთ აპები, რომლებსაც თქვენი ახლობელი იყენებს. ისინი მთავარ ეკრანზე საკუთარი ხატულით გამოჩნდება.</string>
     <string name="no_apps_chosen">აპები ჯერ არ არის არჩეული.</string>
     <string name="search">ძებნა</string>
+    <string name="add_number">დამატება: %1$s</string>
+    <string name="add_number_name">სახელი (შეიძლება ცარიელი დარჩეს)</string>
     <string name="apps_chosen">არჩეულია: %1$d</string>
     <string name="tile_sos">SOS</string>
     <string name="sos_sending">ადგილმდებარეობის გაგზავნა…</string>

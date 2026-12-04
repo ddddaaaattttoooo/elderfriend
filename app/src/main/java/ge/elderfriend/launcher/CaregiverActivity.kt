@@ -122,7 +122,7 @@ class CaregiverActivity : Activity() {
             startActivity(Intent(this, AppPickerActivity::class.java).putExtra(AppPickerActivity.EXTRA_CONTACTS, true))
         }
         val sizes = listOf(1f to R.string.text_normal, 1.15f to R.string.text_large, 1.3f to R.string.text_xlarge)
-        val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.scale(this)) }!!
+        val current = sizes.minByOrNull { kotlin.math.abs(it.first - Ui.chosenScale(this)) }!!
         addButton(card, getString(R.string.caregiver_text_size, getString(current.second)), NEUTRAL) {
             Ui.setScale(this, sizes[(sizes.indexOf(current) + 1) % sizes.size].first)
             showScreen()

@@ -28,9 +28,72 @@ import android.widget.TextView
  */
 object Ui {
 
-    /** Caregiver's text size: 1.0 normal, 1.15 large, 1.3 extra large. */
-    fun scale(ctx: Context): Float =
+    /** Caregiver's text size choice: 1.0 normal, 1.15 large, 1.3 extra large. */
+    fun chosenScale(ctx: Context): Float =
         ctx.getSharedPreferences("elder", Context.MODE_PRIVATE).getFloat("text_scale", 1f)
+
+    /**
+     * The factor actually applied on top of sp. sp already includes the phone's own font size, so on a phone
+     * set to large text, "extra large" here stacked to ~1.7x and broke layouts (words split, lists squeezed
+     * out). Cap the combined size at 1.4x the normal size.
+     */
+    fun scale(ctx: Context): Float {
+        val phone = ctx.resources.configuration.fontScale
+        return minOf(chosenScale(ctx), maxOf(1f, MAX_TEXT / phone))
+    }
+
+    private const val MAX_TEXT = 1.4f
+
+    private const val TILE_LABEL = "tile_label"
+
+    /**
+     * Give every home tile name one size: the largest at which each name fits its own button, measured
+     * directly (reading auto-sized text sizes raced the layout pass on slower phones). Runs once the
+     * buttons have their final size.
+     */
+    fun sameLabelSize(root: android.view.ViewGroup) {
+        val labels = mutableListOf<TextView>()
+        fun walk(v: View) {
+            if (v is TextView && v.tag == TILE_LABEL) labels += v
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+        if (labels.isEmpty()) return
+        if (labels.any { it.width == 0 }) {  // not laid out yet: try again after the next layout pass
+            root.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    root.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    if (labels.none { it.width == 0 }) sameLabelSize(root)
+                }
+            })
+            return
+        }
+        val dm = root.resources.displayMetrics
+        val minPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, dm)
+        val paint = android.text.TextPaint(labels[0].paint)
+        fun fits(l: TextView, px: Float): Boolean {
+            paint.textSize = px
+            val w = l.width - l.paddingLeft - l.paddingRight
+            val h = l.height - l.paddingTop - l.paddingBottom
+            val lines = if (l.maxLines >= 2) l.text.split(' ').filter { it.isNotEmpty() } else listOf(l.text.toString())
+            val lineH = paint.fontMetrics.let { it.descent - it.ascent }
+            return lines.all { paint.measureText(it) <= w } && lineH * minOf(lines.size, l.maxLines) <= h
+        }
+        var best = Float.MAX_VALUE
+        for (l in labels) {
+            var lo = minPx
+            // the tile's auto-size maximum is the most it may use
+            val max = if (l.autoSizeTextType != TextView.AUTO_SIZE_TEXT_TYPE_NONE) l.autoSizeMaxTextSize.toFloat() else l.textSize
+            var hi = maxOf(minPx, max)
+            if (!fits(l, lo)) { best = minOf(best, lo); continue }
+            repeat(12) { val mid = (lo + hi) / 2; if (fits(l, mid)) lo = mid else hi = mid }
+            best = minOf(best, lo)
+        }
+        for (l in labels) {
+            l.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE)
+            l.setTextSize(TypedValue.COMPLEX_UNIT_PX, best)
+        }
+    }
 
     fun setScale(ctx: Context, value: Float) {
         ctx.getSharedPreferences("elder", Context.MODE_PRIVATE).edit().putFloat("text_scale", value).apply()
@@ -210,6 +273,7 @@ object Ui {
             }
             setPadding(dp(ctx, 12), dp(ctx, 8), dp(ctx, 12), dp(ctx, 6))
             addView(iconView, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            name.tag = TILE_LABEL
             name.setPadding(0, dp(ctx, 2), 0, 0)
             addView(name, LinearLayout.LayoutParams(MATCH_PARENT, dp(ctx, if (name.maxLines == 2) 44 else 38)))
         } else {

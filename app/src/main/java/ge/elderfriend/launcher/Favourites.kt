@@ -29,9 +29,15 @@ object Favourites {
 
     fun set(ctx: Context, favs: List<Fav>) = save(ctx, favs)
 
-    /** Every contact with a number, one row per name, alphabetical. */
+    /**
+     * Every contact with a number, alphabetical, one row per person: the same name, or the same number
+     * written differently (+995 5.. / 5.. / "555 75 49 31"), counts once. A real name wins over a
+     * contact whose name is just its number.
+     */
     fun all(ctx: Context): List<Fav> {
         val found = LinkedHashMap<String, Fav>()
+        val byNumber = HashMap<String, String>()  // last 9 digits -> name key in found
+        fun numberOnly(name: String) = name.none { it.isLetter() }
         try {
             ctx.contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
@@ -46,7 +52,15 @@ object Favourites {
                 while (c.moveToNext()) {
                     val name = c.getString(1)?.trim().orEmpty()
                     val number = c.getString(2)?.trim().orEmpty()
-                    if (name.isNotEmpty() && number.isNotEmpty() && name !in found) found[name] = Fav(c.getLong(0), name, number)
+                    if (name.isEmpty() || number.isEmpty() || name in found) continue
+                    val key = number.filter(Char::isDigit).takeLast(9)
+                    val seen = byNumber[key]
+                    if (seen != null) {
+                        if (!numberOnly(seen) || numberOnly(name)) continue
+                        found.remove(seen)  // replace the number-only entry with the named one
+                    }
+                    found[name] = Fav(c.getLong(0), name, number)
+                    byNumber[key] = name
                 }
             }
         } catch (e: Exception) {

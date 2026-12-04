@@ -102,6 +102,7 @@ class MainActivity : Activity() {
             setContentView(R.layout.activity_main)
             ready = true
             bindHeader()
+            watchTileSpace()
             bindFooter()
             findViewById<View>(R.id.tiles_scroll).addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
                 if (ready && bottom - top != oldBottom - oldTop) v.post { buildTiles() }
@@ -165,13 +166,14 @@ class MainActivity : Activity() {
         super.onResume()
         if (!ready) return
         try {
-            buildTiles()
-            showMissedBanner()
-            findViewById<View>(R.id.sos).visibility =
-                if (Sos.number(this).isEmpty()) View.GONE else View.VISIBLE
+            val sos = Sos.number(this).isNotEmpty()
+            findViewById<View>(R.id.sos).visibility = if (sos) View.VISIBLE else View.GONE
             refreshClock()
             registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             showBattery(null)
+            placeStatus(sos)  // needs the date and battery text; before buildTiles, which sizes buttons to what's left
+            buildTiles()
+            showMissedBanner()
             startSignal()
             ui.removeCallbacks(ticker)
             ui.post(ticker)
@@ -302,6 +304,13 @@ class MainActivity : Activity() {
      * hold, so she cannot restart the launcher by accident but a caregiver
      * always has a way back to a fresh home screen.
      */
+    /** Banners or the status row appearing change the space left for the buttons: size them again. */
+    private fun watchTileSpace() {
+        findViewById<View>(R.id.tiles_scroll).addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (ready && bottom - top != oldBottom - oldTop && oldBottom - oldTop > 0) v.post { if (ready) buildTiles() }
+        }
+    }
+
     private fun bindFooter() {
         val restart = Runnable { restartHome() }
         val tolerance = Ui.dp(this, 30).toFloat()
@@ -347,6 +356,38 @@ class MainActivity : Activity() {
         val raw = LocalDate.now()
             .format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
         dateView?.text = raw.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+    }
+
+    /**
+     * Battery, signal and "no network": next to the clock; with the SOS button there, on the date's line
+     * if everything fits on one line, otherwise on their own row.
+     */
+    private fun placeStatus(sos: Boolean) {
+        val dateRow = findViewById<LinearLayout>(R.id.date_row)
+        if (sos && dateRow.width == 0) {  // not measured yet
+            dateRow.post { if (ready) { placeStatus(sos); buildTiles() } }
+        }
+        val ids = listOf(R.id.battery, R.id.signal, R.id.no_network)
+        val battery = findViewById<TextView>(R.id.battery)
+        val date = findViewById<TextView>(R.id.date)
+        val statusWidth = battery.paint.measureText(battery.text.toString()) + Ui.dp(this, 16 + 44 + 16)
+        val fitsDateRow = dateRow.width > 0 && date.paint.measureText(date.text.toString()) + statusWidth <= dateRow.width
+        val targetId = when {
+            !sos -> R.id.clock_row
+            fitsDateRow -> R.id.date_row
+            else -> R.id.status_row
+        }
+        val target = findViewById<LinearLayout>(targetId)
+        for ((n, id) in ids.withIndex()) {
+            val v = findViewById<View>(id)
+            if (v.parent !== target) {
+                (v.parent as android.view.ViewGroup).removeView(v)
+                target.addView(v)
+            }
+            (v.layoutParams as LinearLayout.LayoutParams).marginStart =
+                Ui.dp(this, if (n == 0 && targetId == R.id.status_row) 0 else if (n == 2) 12 else 16)
+        }
+        findViewById<View>(R.id.status_row).visibility = if (targetId == R.id.status_row) View.VISIBLE else View.GONE
     }
 
     private fun showBattery(intent: Intent?) {
@@ -473,23 +514,25 @@ class MainActivity : Activity() {
             scroll.post { if (ready) buildTiles() }
             return
         }
-        // Everything on one page: shrink tiles to fit, and go to 3 columns
-        // before a tile gets too small to read. Scroll is only a last resort.
-        val wideAt = specs.indexOfFirst { it.id == WIDE }
-        fun rowsFor(cols: Int): Int {
+        // Always 2 columns: 3 made the buttons so narrow that names were cut off ("Faceboo").
+        // Everything stays on one page, never scrolling: the full-width Favourites row becomes a
+        // normal button when room is short, and buttons shrink to fit.
+        val cols = 2
+        fun rowsFor(wideAt: Int): Int {
             if (wideAt < 0) return (specs.size + cols - 1) / cols
             val after = specs.size - wideAt - 1
             return (wideAt + cols - 1) / cols + 1 + (after + cols - 1) / cols
         }
-        fun fitFor(cols: Int) = rowsFor(cols).let { if (it == 0) 0 else scroll.height / it - 2 * margin }
-        // 2 columns keeps the rows Call/Contacts, Calls/Camera, Messages; 3 only if crowded.
-        val cols = if (fitFor(2) >= Ui.dp(this, 80)) 2 else 3
+        fun fitFor(wideAt: Int) = rowsFor(wideAt).let { if (it == 0) 0 else scroll.height / it - 2 * margin }
+        val minTile = Ui.dp(this, 80)
+        val wideIdx = specs.indexOfFirst { it.id == WIDE }
+        val wideAt = if (wideIdx >= 0 && fitFor(wideIdx) < minTile) -1 else wideIdx
         grid.columnCount = cols
-        val tileHeight = maxOf(fitFor(cols), Ui.dp(this, 72))
+        val tileHeight = maxOf(fitFor(wideAt), Ui.dp(this, 48))
         // The tile just before the full-width row, and the very last tile, stretch over any empty cells,
         // so no gap is left.
         fun span(i: Int): Int = when {
-            specs[i].id == WIDE -> cols
+            i == wideAt -> cols
             i == wideAt - 1 || i == specs.lastIndex -> cols - i % cols
             else -> 1
         }
@@ -522,11 +565,14 @@ class MainActivity : Activity() {
             val child: View = if (missed > 0) {
                 FrameLayout(this).apply {
                     addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-                    val size = Ui.dp(this@MainActivity, 36)
+                    // smaller on short buttons, so it stays clear of the name
+                    val size = Ui.dp(this@MainActivity, if (tileHeight < Ui.dp(this@MainActivity, 70)) 26 else 36)
                     addView(
-                        badge(missed),
+                        badge(missed).apply {
+                            if (tileHeight < Ui.dp(this@MainActivity, 70)) setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                        },
                         FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.END).also {
-                            it.setMargins(0, Ui.dp(this@MainActivity, 6), Ui.dp(this@MainActivity, 6), 0)
+                            it.setMargins(0, Ui.dp(this@MainActivity, 4), Ui.dp(this@MainActivity, 4), 0)
                         }
                     )
                 }
@@ -539,10 +585,17 @@ class MainActivity : Activity() {
             )
             lp.width = 0
             lp.height = tileHeight
+            // Too short for a useful icon (it would be a dot): show the name alone.
+            if (tileHeight < Ui.dp(this, 70)) (view as? android.view.ViewGroup)?.let { g ->
+                for (k in 0 until g.childCount) if (g.getChildAt(k) is android.widget.ImageView) g.getChildAt(k).visibility = View.GONE
+            }
             lp.setMargins(margin, margin, margin, margin)
             grid.addView(child, lp)
         }
         grid.requestLayout()
+        // Each name shrinks to fit its own button; then all take the smallest size, so a wide button
+        // doesn't get bigger text than its neighbours.
+        grid.post { Ui.sameLabelSize(grid) }
         // Coming home always starts at the top, like a fresh screen.
         scroll.scrollTo(0, 0)
     }

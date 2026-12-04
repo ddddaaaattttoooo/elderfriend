@@ -27,6 +27,7 @@
             android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/clock_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -41,20 +42,53 @@
                 android:textSize="34sp"
                 android:textStyle="bold" />
 
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- Shown only when the caregiver set an SOS number; sits right of the clock so the date gets the full width. -->
+            <Button
+                android:id="@+id/sos"
+                android:layout_width="wrap_content"
+                android:layout_height="64dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/sos_bg"
+                android:minWidth="88dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/tile_sos"
+                android:textColor="#FFFFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/date"
+        <!-- Battery and signal join the date's line when both fit (MainActivity.placeStatus). -->
+        <LinearLayout
+            android:id="@+id/date_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="#FFDDDDDD"
             android:textSize="18sp" />
+        </LinearLayout>
 
-        <!-- Battery and signal get their own row, so neither the SOS button nor the date squeezes them out. -->
+        <!-- Battery and signal: next to the clock without SOS; with SOS on the date's line if they fit,
+             otherwise here on their own row (MainActivity.placeStatus). -->
         <LinearLayout
+            android:id="@+id/status_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
@@ -87,21 +121,6 @@
         </LinearLayout>
         </LinearLayout>
 
-        <!-- Shown only when the caregiver set an SOS number. -->
-        <Button
-            android:id="@+id/sos"
-            android:layout_width="wrap_content"
-            android:layout_height="64dp"
-            android:layout_marginStart="12dp"
-            android:background="@drawable/sos_bg"
-            android:minWidth="88dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/tile_sos"
-            android:textColor="#FFFFFFFF"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Shown below 20 % when not charging. -->

@@ -63,6 +63,8 @@
     <string name="apps_note">Tick the apps your family member uses. They appear on the home screen with their own icon.</string>
     <string name="no_apps_chosen">No apps chosen yet.</string>
     <string name="search">Search</string>
+    <string name="add_number">Add %1$s</string>
+    <string name="add_number_name">Name (can be left empty)</string>
     <string name="apps_chosen">Chosen: %1$d</string>
     <string name="tile_sos">SOS</string>
     <string name="sos_sending">Sending location…</string>
