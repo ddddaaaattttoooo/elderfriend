@@ -13,8 +13,8 @@ android {
         applicationId = "ge.elderfriend.launcher"
         minSdk = 29
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.5.0"
+        versionCode = 9
+        versionName = "1.6.0"
     }
 
     // Release signing: put keystore.properties next to this file (NOT committed)
