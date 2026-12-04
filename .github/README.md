@@ -16,6 +16,10 @@ I first made it for my 87-year-old great-grandmother, but every grandparent
 deserves a phone that is easy to use. Android 10+, free, MIT.
 
 <p align="center">
+  <img src="../assets/elderfriend-ad.gif" alt="Elderfriend: big buttons, who called in words, hold SOS for help, family one tap away" width="720">
+</p>
+
+<p align="center">
   <img src="../docs/screenshots/home.png" alt="Home screen" width="23%">
   <img src="../docs/screenshots/favourites.png" alt="Favourites" width="23%">
   <img src="../docs/screenshots/caregiver.png" alt="Caregiver mode" width="23%">
