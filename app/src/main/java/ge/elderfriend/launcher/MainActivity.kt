@@ -140,6 +140,13 @@ class MainActivity : Activity() {
             button.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             Ui.countdown(this, SOS_COUNTDOWN_S, { getString(R.string.sos_countdown, it) }) { Sos.send(this) }
         }
+        // TalkBack sends clicks, not touches: double-tap explains, double-tap-and-hold starts the countdown.
+        button.setOnClickListener {
+            val hint = getString(R.string.sos_hold_hint)
+            android.widget.Toast.makeText(this, hint, android.widget.Toast.LENGTH_LONG).show()
+            Speech.say(this, hint)
+        }
+        button.setOnLongClickListener { trigger.run(); true }
         button.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {

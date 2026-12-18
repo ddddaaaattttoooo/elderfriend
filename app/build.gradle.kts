@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "ge.elderfriend.launcher"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "ge.elderfriend.launcher"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 11
         versionName = "1.6.2"
     }

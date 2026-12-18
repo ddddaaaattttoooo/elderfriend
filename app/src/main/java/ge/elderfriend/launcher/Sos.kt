@@ -58,7 +58,7 @@ object Sos {
         }
     }
 
-    /** Recent last-known fix right away, else wait up to 15 s for a fresh one. */
+    /** Recent last-known fix right away, else ask every enabled provider and take the first answer (max 15 s). */
     @SuppressLint("MissingPermission")
     private fun locate(ctx: Context, done: (Location?) -> Unit) {
         if (!granted(ctx, Manifest.permission.ACCESS_FINE_LOCATION)) return done(null)
@@ -68,13 +68,37 @@ object Sos {
         val last = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }
         if (last != null && System.currentTimeMillis() - last.time < FRESH_MS) return done(last)
-        if (providers.isEmpty() || Build.VERSION.SDK_INT < 30) return done(last)
+        if (providers.isEmpty()) return done(last)
 
         val ui = Handler(Looper.getMainLooper())
-        val cancel = CancellationSignal()
+        val cancels = mutableListOf<() -> Unit>()
         var finished = false
-        val finish = { loc: Location? -> if (!finished) { finished = true; done(loc) } }
-        ui.postDelayed({ cancel.cancel(); finish(last) }, WAIT_MS)
-        lm.getCurrentLocation(providers.first(), cancel, ctx.mainExecutor) { loc -> finish(loc ?: last) }
+        val finish = { loc: Location? ->
+            if (!finished) {
+                finished = true
+                cancels.forEach { runCatching { it() } }
+                done(loc)
+            }
+        }
+        ui.postDelayed({ finish(last) }, WAIT_MS)
+        // GPS indoors can take minutes; the network answers in seconds. Whichever comes first wins.
+        for (p in providers) {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val cancel = CancellationSignal()
+                cancels += { cancel.cancel() }
+                runCatching { lm.getCurrentLocation(p, cancel, ctx.mainExecutor) { loc -> if (loc != null) finish(loc) } }
+            } else {
+                val listener = object : android.location.LocationListener {
+                    override fun onLocationChanged(loc: Location) = finish(loc)
+                    @Deprecated("Deprecated in Java")
+                    override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+                    override fun onProviderEnabled(provider: String) {}
+                    override fun onProviderDisabled(provider: String) {}
+                }
+                cancels += { lm.removeUpdates(listener) }
+                @Suppress("DEPRECATION")
+                runCatching { lm.requestSingleUpdate(p, listener, Looper.getMainLooper()) }
+            }
+        }
     }
 }

@@ -35,6 +35,7 @@ object Speech {
                 ready = status == TextToSpeech.SUCCESS &&
                     (tts?.setLanguage(locale) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
                 if (ready) pending?.let { tts?.speak(it, TextToSpeech.QUEUE_FLUSH, null, "ef") }
+                else { tts?.shutdown(); tts = null }  // try again next time: a voice may be installed by then
                 pending = null
             }, engine)
         }
