@@ -140,6 +140,14 @@ class CaregiverActivity : Activity() {
             else getString(R.string.caregiver_sos_number, sosNumber),
             "#FFB00020"
         ) { askSosNumber() }
+        if (sosNumber.isNotEmpty() && checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+            addButton(card, getString(R.string.caregiver_sos_test), NEUTRAL) {
+                Ui.confirm(this, getString(R.string.caregiver_sos_test_ask), sosNumber) {
+                    val sent = Sos.text(this, sosNumber, getString(R.string.sos_test_sms))
+                    Ui.info(this, getString(if (sent) R.string.sos_test_sent else R.string.sos_test_failed))
+                }
+            }
+        }
         val missing = (listOf(
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CONTACTS,
@@ -186,6 +194,7 @@ class CaregiverActivity : Activity() {
 
     /** Redraw so the Permissions button turns green once everything is granted. */
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        Apps.openSettingsIfBlocked(this, permissions, grantResults)
         showScreen()
     }
 

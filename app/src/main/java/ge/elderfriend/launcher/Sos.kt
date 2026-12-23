@@ -46,16 +46,20 @@ object Sos {
         locate(activity) { loc ->
             val where = loc?.let { "https://maps.google.com/?q=%.6f,%.6f".format(java.util.Locale.US, it.latitude, it.longitude) }
                 ?: activity.getString(R.string.sos_no_location)
-            try {
-                // Georgian/Russian text is UCS-2: 70 chars per SMS, so always split.
-                @Suppress("DEPRECATION")
-                val sms = SmsManager.getDefault()
-                sms.sendMultipartTextMessage(number, null, sms.divideMessage(activity.getString(R.string.sos_sms, where)), null, null)
-            } catch (e: Exception) {
-                // No SIM or SMS blocked: the call below still goes through.
-            }
+            text(activity, number, activity.getString(R.string.sos_sms, where))  // even if this fails, the call goes through
             Apps.call(activity, number)
         }
+    }
+
+    /** False when the phone refuses to send (no SIM, SMS blocked). */
+    fun text(ctx: Context, number: String, message: String): Boolean = try {
+        // Georgian/Russian text is UCS-2: 70 chars per SMS, so always split.
+        @Suppress("DEPRECATION")
+        val sms = SmsManager.getDefault()
+        sms.sendMultipartTextMessage(number, null, sms.divideMessage(message), null, null)
+        true
+    } catch (e: Exception) {
+        false
     }
 
     /** Recent last-known fix right away, else ask every enabled provider and take the first answer (max 15 s). */

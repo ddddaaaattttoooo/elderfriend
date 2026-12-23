@@ -56,6 +56,8 @@ class MainActivity : Activity() {
         const val WIDE = "favourites"
         const val SOS_HOLD_MS = 3000L
         const val SOS_COUNTDOWN_S = 5
+        /** One recorder per process: a second one would count the same crash twice. */
+        var recorderInstalled = false
     }
 
     private data class TileSpec(
@@ -104,9 +106,6 @@ class MainActivity : Activity() {
             bindHeader()
             watchTileSpace()
             bindFooter()
-            findViewById<View>(R.id.tiles_scroll).addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
-                if (ready && bottom - top != oldBottom - oldTop) v.post { buildTiles() }
-            }
             bindSos()
             buildTiles()
             if (!prefs().getBoolean("setup_done", false)) {
@@ -244,11 +243,14 @@ class MainActivity : Activity() {
     }
 
     private fun installCrashRecorder() {
+        if (recorderInstalled) return
+        recorderInstalled = true
+        val p = applicationContext.getSharedPreferences(PREFS, MODE_PRIVATE)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
-                val p = prefs()
-                p.edit().putInt("crash_streak", p.getInt("crash_streak", 0) + 1).apply()
+                // commit, not apply: the process is killed right after this
+                p.edit().putInt("crash_streak", p.getInt("crash_streak", 0) + 1).commit()
                 Log.e(TAG, "uncaught exception recorded", error)
             } catch (e: Exception) {
                 // never mask the original crash
@@ -296,7 +298,11 @@ class MainActivity : Activity() {
                         ui.removeCallbacks(openCaregiver)
                     }
                 }
-                MotionEvent.ACTION_UP,
+                MotionEvent.ACTION_UP -> {
+                    ui.removeCallbacks(openCaregiver)
+                    // A short tap reads the time and date aloud (only when "Read aloud" is on).
+                    if (event.eventTime - event.downTime < 1_000) Speech.say(this, "${clock?.text}. ${dateView?.text}")
+                }
                 MotionEvent.ACTION_CANCEL -> ui.removeCallbacks(openCaregiver)
             }
             // Must consume the gesture: returning false on ACTION_DOWN means the
@@ -346,16 +352,7 @@ class MainActivity : Activity() {
 
     private fun restartHome() {
         Log.i(TAG, "restart requested")
-        try {
-            startActivity(
-                Intent(this, MainActivity::class.java).addFlags(
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-                )
-            )
-            finish()
-        } catch (e: Exception) {
-            Log.w(TAG, "restart failed", e)
-        }
+        recreate()  // finish() would close the home screen when it is not the default one
     }
 
     private fun refreshClock() {

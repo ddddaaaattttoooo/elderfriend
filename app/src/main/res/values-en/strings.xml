@@ -93,4 +93,9 @@
     <string name="caregiver_read_aloud_on">Read aloud: on</string>
     <string name="caregiver_read_aloud_off">Read aloud: off</string>
     <string name="speech_lang" translatable="false">en</string>
+    <string name="caregiver_sos_test">Test the SOS text</string>
+    <string name="caregiver_sos_test_ask">Send a test text?</string>
+    <string name="sos_test_sms">This is an SOS test. Everything is fine.</string>
+    <string name="sos_test_sent">Sent. Check that the message arrived.</string>
+    <string name="sos_test_failed">The text could not be sent.</string>
 </resources>

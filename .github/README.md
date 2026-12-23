@@ -32,11 +32,11 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
 
 - Big buttons for Call, Contacts, Calls, Camera and Messages.
 - Favourites: one button per important person.
-- SOS: hold it for 3 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to one family member and calls them.
+- SOS: hold it for 3 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to one family member and calls them. A caregiver can send a test text from caregiver mode to check it works.
 - "Mary called at 14:30 — call back" on the home screen. Missed calls are red in the Calls list.
 - Warns when the battery is low.
 - Asks "Call Mary?" before every call.
-- Read aloud: says each button's name out loud (optional).
+- Read aloud: says each button's name out loud, and the time and date when the clock is tapped (optional).
 - Text size: normal, large or extra large.
 - You choose which other apps get a button (WhatsApp, Viber and others).
 - English, Русский, ქართული.

@@ -95,6 +95,13 @@ object Apps {
         }
     }
 
+    /** Android stops asking after two refusals and the button would do nothing: open the app's own settings page. */
+    fun openSettingsIfBlocked(activity: Activity, permissions: Array<out String>, results: IntArray) {
+        val denied = permissions.filterIndexed { i, _ -> results.getOrNull(i) == PackageManager.PERMISSION_DENIED }
+        if (denied.isEmpty() || denied.any { activity.shouldShowRequestPermissionRationale(it) }) return
+        start(activity, Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + activity.packageName)))
+    }
+
     fun emergency(ctx: Context) = call(ctx, "112")
 
     private fun start(activity: Activity, intent: Intent): Boolean = try {

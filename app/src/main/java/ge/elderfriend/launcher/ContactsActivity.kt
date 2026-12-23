@@ -122,6 +122,7 @@ class ContactsActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        Apps.openSettingsIfBlocked(this, permissions, grantResults)
         if (requestCode == this.requestCode) {
             showScreen()
         }
