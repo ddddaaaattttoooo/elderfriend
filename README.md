@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Elderfriend — big buttons, one screen, nothing to get lost in" width="100%">
+  <img src="assets/banner.png" alt="Elderfriend" width="100%">
 </p>
 
 <p align="center">
@@ -8,12 +8,11 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
-Elderfriend is a simple Android home screen for an older parent or
-grandparent. One screen of big buttons. No swiping, no small text, no hidden
-menus.
+I made this for my great-grandmother. She's 87, and normal phones are a pain for
+her. So her home screen is one page of big buttons. No swiping, no tiny text,
+no hidden menus.
 
-I first made it for my 87-year-old great-grandmother, but every grandparent
-deserves a phone that is easy to use. Android 10+, free, MIT.
+Now anyone can use it. Everyone deserves a smart friend. Android 10+, free.
 
 <p align="center">
   <img src="assets/elderfriend-ad.gif" alt="Elderfriend: big buttons, who called in words, hold SOS for help, family one tap away" width="720">
@@ -30,17 +29,21 @@ deserves a phone that is easy to use. Android 10+, free, MIT.
 
 ## What it does
 
-- Big buttons for Call, Contacts, Calls, Camera and Messages.
-- Favourites: one button per important person.
-- SOS: hold it for 3 seconds. After a 5-second countdown (with a big CANCEL) it texts your location to one family member and calls them. A caregiver can send a test text from caregiver mode to check it works.
-- "Mary called at 14:30 — call back" on the home screen. Missed calls are red in the Calls list.
-- Warns when the battery is low.
-- Asks "Call Mary?" before every call.
-- Read aloud: says each button's name out loud, and the time and date when the clock is tapped (optional).
-- Text size: normal, large or extra large.
-- You choose which other apps get a button (WhatsApp, Viber and others).
-- English, Русский, ქართული.
-- No internet permission. No account, no ads, no tracking.
+The home screen has big buttons for Call, Contacts, Calls, Camera and Messages, and one button for each person who matters. It asks "Call Mary?" before it calls anyone, so a wrong tap doesn't matter.
+
+If she misses a call, the home screen says who it was and when, and one tap calls back.
+
+For emergencies there's an SOS button. Hold it for 3 seconds and it texts your location to one family member, then calls them. There's a 5-second countdown with a big CANCEL first.
+
+It also:
+
+- reads buttons, the time and the date out loud, if you turn that on
+- has three text sizes
+- warns when the battery is low
+- can show other apps like WhatsApp or Viber
+- speaks English, Русский and ქართული
+
+No account, no ads, no tracking.
 
 ## Install
 
@@ -54,10 +57,13 @@ More detail: [docs/INSTALL.md](docs/INSTALL.md). Prefer a script?
 
 ## Caregiver mode
 
-Hold the clock for 3 seconds. Here you pick buttons, apps, favourites and the
-SOS number. A normal tap does nothing, so it can't be opened by accident.
+Hold the clock for 3 seconds to pick the buttons, apps, favourites and SOS number.
+You can send a test SOS text from here too. A normal tap does nothing, so
+nobody opens it by accident.
 
-**Georgian voice for read aloud:** Google's voice has no Georgian. Install the free **RHVoice** app from Google Play, open it and download the Georgian voice (Natia). Elderfriend uses it by itself. Russian and English work with the voice the phone already has.
+Georgian read aloud needs one extra app, because Google's voice doesn't speak
+Georgian. Install the free RHVoice from Google Play and download the Natia
+voice. Elderfriend finds it by itself.
 
 ## Permissions
 
@@ -68,7 +74,7 @@ SOS number. A normal tap does nothing, so it can't be opened by accident.
 | Call log | Calls list and missed-call reminder |
 | Location, SMS | SOS only, asked only after an SOS number is set |
 
-The app has **no internet permission**. It can't go online.
+It has no internet permission, so it can't go online at all.
 
 ## Build
 
