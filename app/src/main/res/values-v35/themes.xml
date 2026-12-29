@@ -13,5 +13,11 @@
         <item name="android:windowLightNavigationBar">true</item>
         <!-- Android 15: keep the bars outside the app, as on older phones -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <!-- No status bar: Elderfriend shows the time, battery and signal itself, only bigger. -->
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+    <style name="Theme.Elder.Typing">
+        <item name="android:windowFullscreen">false</item>
     </style>
 </resources>

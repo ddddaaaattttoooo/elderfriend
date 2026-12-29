@@ -88,6 +88,11 @@ object Apps {
             Uri.parse("tel:" + Uri.encode(number))
         )
         if (ctx !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        People.calling(ctx, number)
+        // as the phone app, CallService turns the speaker on itself
+        if (CallSettings.loud(ctx) && !CallSettings.isPhoneApp(ctx)) {
+            intent.putExtra(android.telecom.TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, true)
+        }
         try {
             ctx.startActivity(intent)
         } catch (e: Exception) {

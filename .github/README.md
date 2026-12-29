@@ -33,6 +33,10 @@ The home screen has big buttons for Call, Contacts, Calls, Camera and Messages, 
 
 If she misses a call, the home screen says who it was and when, and one tap calls back.
 
+Elderfriend can also be the phone app: big Answer and Hang up buttons, loud calls on speaker, and only contacts can ring if you want that.
+
+It can be the SMS app too: big letters, a button that reads the message out loud, ready answers, and spam kept out of the way.
+
 For emergencies there's an SOS button. Hold it for 3 seconds and it texts your location to one family member, then calls them. There's a 5-second countdown with a big CANCEL first.
 
 It also:
@@ -69,10 +73,12 @@ voice. Elderfriend finds it by itself.
 
 | Permission | Why |
 |---|---|
-| Contacts | show names and numbers |
+| Contacts | show names and numbers, save new contacts |
 | Phone | make calls, show signal |
 | Call log | Calls list and missed-call reminder |
-| Location, SMS | SOS only, asked only after an SOS number is set |
+| Notifications | show incoming calls |
+| Location | SOS only, asked only after an SOS number is set |
+| SMS | SOS, and messages if you make Elderfriend the SMS app |
 
 It has no internet permission, so it can't go online at all.
 

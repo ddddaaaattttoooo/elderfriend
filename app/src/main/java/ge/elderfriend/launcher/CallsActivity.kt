@@ -4,9 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.CallLog
-import android.provider.ContactsContract
 import android.widget.LinearLayout
-import java.util.Date
 
 /**
  * Recent calls, newest first. Missed calls are red and say so, so one screen covers
@@ -66,14 +64,6 @@ class CallsActivity : ElderActivity() {
         ) return emptyList()
         val out = mutableListOf<Entry>()
         val names = HashMap<String, String?>()
-        // "today 16:12", "yesterday 9:00 AM", "2 days ago …": words instead of "20.11 08:58"
-        val timeFmt = android.text.format.DateFormat.getTimeFormat(this)
-        fun whenText(ms: Long): String {
-            val day = android.text.format.DateUtils.getRelativeTimeSpanString(
-                ms, System.currentTimeMillis(), android.text.format.DateUtils.DAY_IN_MILLIS
-            ).toString().let { d -> if (d.any(Char::isDigit)) d else d.lowercase() }
-            return day + " " + timeFmt.format(Date(ms))
-        }
         try {
             contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
@@ -97,7 +87,7 @@ class CallsActivity : ElderActivity() {
                     var label = c.getString(nameIdx)
                     if (label.isNullOrBlank()) {
                         if (!names.containsKey(number)) {
-                            names[number] = lookupName(number)
+                            names[number] = People.name(this, number)
                         }
                         label = names[number]
                     }
@@ -105,7 +95,7 @@ class CallsActivity : ElderActivity() {
                         Entry(
                             label?.takeIf { it.isNotBlank() } ?: number,
                             number,
-                            whenText(c.getLong(dateIdx)),
+                            Ui.whenText(this, c.getLong(dateIdx)),
                             c.getInt(typeIdx) == CallLog.Calls.MISSED_TYPE
                         )
                     )
@@ -115,18 +105,5 @@ class CallsActivity : ElderActivity() {
             android.util.Log.w("ElderfriendCalls", "loadCalls failed", e)
         }
         return out
-    }
-
-    private fun lookupName(number: String): String? = try {
-        contentResolver.query(
-            android.net.Uri.withAppendedPath(
-                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-                android.net.Uri.encode(number)
-            ),
-            arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
-            null, null, null
-        )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-    } catch (e: Exception) {
-        null
     }
 }

@@ -373,6 +373,14 @@ object Ui {
         }
     }
 
+    /** "today 16:12", "yesterday 9:00 AM", "2 days ago …": words instead of "20.11 08:58" */
+    fun whenText(ctx: Context, ms: Long): String {
+        val day = android.text.format.DateUtils.getRelativeTimeSpanString(
+            ms, System.currentTimeMillis(), android.text.format.DateUtils.DAY_IN_MILLIS
+        ).toString().let { d -> if (d.any(Char::isDigit)) d else d.lowercase() }
+        return day + " " + android.text.format.DateFormat.getTimeFormat(ctx).format(java.util.Date(ms))
+    }
+
     /** A person in a list: avatar, name, and a line below (number, or when they called). */
     fun person(ctx: Context, name: String, sub: String, subColor: Int = SOFT, onClick: () -> Unit): View =
         LinearLayout(ctx).apply {
@@ -412,6 +420,17 @@ object Ui {
         minimumHeight = dp(ctx, heightDp)
         setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8))
         if (onClick != null) setOnClickListener { onClick() }
+    }
+
+    /** Phone keys, filling the space they get. Holding 0 gives +. */
+    fun keypad(ctx: Context, onKey: (Char) -> Unit): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutDirection = View.LAYOUT_DIRECTION_LTR  // 1 2 3 also in Arabic and Hebrew
+        for (line in listOf("123", "456", "789", "*0#")) addView(LinearLayout(ctx).apply {
+            for (key in line) addView(bigButton(ctx, key.toString(), CARD, 38f, 48) { onKey(key) }.apply {
+                if (key == '0') setOnLongClickListener { onKey('+'); true }
+            }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).also { val m = dp(ctx, 4); it.setMargins(m, m, m, m) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
     }
 
     /** The last question on screen. A shaky double tap must not leave a second one underneath: the new one replaces it. */

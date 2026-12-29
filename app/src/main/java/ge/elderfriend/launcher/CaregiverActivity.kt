@@ -69,6 +69,9 @@ class CaregiverActivity : ElderActivity() {
             }
         )
 
+        add(Ui.sectionTitle(this, getString(R.string.tile_calls)))
+        add(CallSettings.rows(this) { showScreen() })
+
         val sosNumber = Sos.number(this)
         val missing = (listOf(
             Manifest.permission.CALL_PHONE,
@@ -157,6 +160,9 @@ class CaregiverActivity : ElderActivity() {
         Apps.openSettingsIfBlocked(this, permissions, grantResults)
         showScreen()
     }
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) = CallSettings.onResult(this, requestCode)
 
     private fun safeStart(intent: Intent) {
         try {

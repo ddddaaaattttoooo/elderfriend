@@ -34,6 +34,11 @@ object Lang {
 
     fun all(): List<String> = TAGS.sortedWith(compareBy(java.text.Collator.getInstance(Locale.ROOT)) { name(it) })
 
+    /** Texts in the chosen language for code that isn't a screen (services, notifications). */
+    fun texts(ctx: Context): Context = chosen(ctx).ifEmpty { null }?.let { tag ->
+        ctx.createConfigurationContext(Configuration(ctx.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) })
+    } ?: ctx
+
     /** The locale of the texts on screen, with the phone's own region when the language is the same. */
     fun shown(ctx: Context): Locale {
         val texts = Locale.forLanguageTag(ctx.getString(R.string.speech_lang))
@@ -58,6 +63,18 @@ abstract class ElderActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Locale.setDefault(Lang.shown(this))  // day names and times follow the texts
         super.onCreate(savedInstanceState)
+    }
+
+    /** Without a status bar the page starts at the very top: keep it clear of the camera hole. */
+    override fun onContentChanged() {
+        super.onContentChanged()
+        if (window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN == 0) return
+        val content = findViewById<android.view.View>(android.R.id.content)
+        content.setOnApplyWindowInsetsListener { v, insets ->
+            v.setPadding(0, insets.displayCutout?.safeInsetTop ?: 0, 0, 0)
+            insets
+        }
+        content.requestApplyInsets()
     }
 
     override fun onResume() {

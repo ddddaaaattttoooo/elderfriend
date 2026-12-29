@@ -66,7 +66,12 @@ object Favourites {
         } catch (e: Exception) {
             // No permission or provider: empty picker.
         }
-        return found.values.toList()
+        // contacts that are only on the SIM
+        val sim = SimContacts.all(ctx).filter { it.name !in found && byNumber[it.number.filter(Char::isDigit).takeLast(9)] == null }
+            .distinctBy { it.name }
+        if (sim.isEmpty()) return found.values.toList()
+        val order = java.text.Collator.getInstance()
+        return (found.values + sim).sortedWith { a, b -> order.compare(a.name, b.name) }
     }
 
     fun photo(ctx: Context, fav: Fav): Drawable? = try {

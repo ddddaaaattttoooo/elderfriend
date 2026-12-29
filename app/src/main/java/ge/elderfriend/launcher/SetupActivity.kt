@@ -10,7 +10,7 @@ import android.widget.LinearLayout
 
 /**
  * First-run setup for the person who prepares the phone, one question per page: permissions, buttons, apps,
- * and making Elderfriend the home app. Every step is optional and can be repeated later from caregiver mode,
+ * calls and making Elderfriend the home app. Every step is optional and can be repeated later from caregiver mode,
  * which also opens the buttons page by itself ([EXTRA_BUTTONS]).
  */
 class SetupActivity : ElderActivity() {
@@ -94,6 +94,8 @@ class SetupActivity : ElderActivity() {
                 show(getString(R.string.caregiver_apps), listOf(Ui.note(this, getString(R.string.apps_note)), list, pick),
                     main(R.string.next) { go(4) }, back)
             }
+            4 -> show(getString(R.string.tile_calls), listOf(CallSettings.rows(this) { showScreen() }),
+                main(R.string.next) { go(5) }, back)
             else -> {
                 val steps = Ui.text(this, getString(R.string.setup_home_steps), 21f, Ui.INK, true).apply {
                     gravity = android.view.Gravity.START
@@ -156,6 +158,9 @@ class SetupActivity : ElderActivity() {
         if (requestCode == this.requestCode) showScreen()
     }
 
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) = CallSettings.onResult(this, requestCode)
+
     private fun finishSetup() {
         getSharedPreferences("elder", MODE_PRIVATE).edit()
             .putBoolean("setup_done", true).apply()
@@ -165,7 +170,7 @@ class SetupActivity : ElderActivity() {
 
     companion object {
         const val EXTRA_BUTTONS = "buttons"
-        private const val STEPS = 4
+        private const val STEPS = 5
 
         /** permissions, their name, why they are needed */
         private val PERMISSIONS = listOf(

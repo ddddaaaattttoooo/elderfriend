@@ -37,15 +37,34 @@ simply stay empty until access is granted.
 
 ## 4. Optional, but recommended
 
-### Click-to-answer phone calls
+### Calls
 
-Many Android dialers require a swipe to answer an incoming call, which is hard
-with shaky hands. [Fossify Phone](https://fossify.org) has a setting for that:
+The **Calls** page in setup has these choices:
 
-1. Install Fossify Phone and set it as the default **Phone** app.
-2. In Fossify Phone open **Settings → Calls**.
-3. Turn on **"Replace swiping at responding to incoming calls with clicking"**.
-4. Turn on **"Always display incoming calls on full screen"**.
+- **Elderfriend call screen**: big Answer and Hang up buttons, no swiping.
+  Android asks to make Elderfriend the default **Phone** app; say yes.
+- **Loud calls**: the speaker is on at full volume.
+- **Only contacts can ring**: strangers stay silent, but are kept in Calls.
+  This also needs Elderfriend as the default Phone app.
+- **New contacts are saved on**: SIM and phone, SIM only, or phone only.
+
+### Text messages
+
+Tick **Elderfriend messages** on the same page and say yes when Android asks.
+Texts then open in Elderfriend: big letters, a button that reads them out loud,
+and ready answers. Banks and short numbers have no Answer button.
+
+- Adverts, and links from unknown numbers, go quietly to **Spam** at the bottom
+  of the list. Nothing is deleted, and contacts never go there.
+- With Elderfriend in Georgian, Georgian written in Latin letters is shown in
+  Georgian letters. **Show original** shows the text as it was sent.
+- Bank of Georgia can send its texts in Georgian letters; ask them to turn it on.
+- Picture messages can't be shown yet. Elderfriend only says who sent one, and
+  the picture itself is not saved. If the family sends those by SMS, keep the
+  phone's own messages app.
+
+If Android says the setting is restricted: open **Settings → Apps → Elderfriend**,
+tap the three dots, then **Allow restricted settings**, and try again.
 
 ### Tiles for messaging apps
 

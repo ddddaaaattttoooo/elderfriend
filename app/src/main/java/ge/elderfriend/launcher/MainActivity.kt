@@ -70,6 +70,24 @@ class MainActivity : ElderActivity() {
         val onClick: (Activity) -> Unit
     )
 
+    private val callChanged = { if (ready) showMissedBanner() }
+    private var newMessages: List<Sms.Thread> = emptyList()
+    private val smsChanged = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = loadMessages()
+    }
+
+    private fun loadMessages() {
+        if (!Sms.isApp(this) && newMessages.isEmpty()) return
+        kotlin.concurrent.thread {
+            val now = Sms.unread(this)
+            runOnUiThread {
+                if (!ready || isDestroyed || now == newMessages) return@runOnUiThread
+                newMessages = now
+                showMissedBanner()
+                buildTiles()  // the banner takes room, and the badge changed
+            }
+        }
+    }
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var store: TileStore
     private var clock: TextView? = null
@@ -96,6 +114,7 @@ class MainActivity : ElderActivity() {
         store = TileStore(this)
         dropOldReminders()
         installCrashRecorder()
+        kotlin.concurrent.thread { SimContacts.load(applicationContext) }  // slow: have the names ready before a call
 
         try {
             if (prefs().getInt("crash_streak", 0) >= 2) {
@@ -183,7 +202,13 @@ class MainActivity : ElderActivity() {
             showBattery(null)
             placeStatus()  // needs the date and battery text; before buildTiles, which sizes buttons to what's left
             buildTiles()
+            Calls.listen(callChanged)
+            if (Sms.isApp(this)) contentResolver.registerContentObserver(android.provider.Telephony.Sms.CONTENT_URI, true, smsChanged)
+            loadMessages()
             showMissedBanner()
+            // Home pressed while it rings: bring the call back, or nobody finds how to answer.
+            @Suppress("DEPRECATION")
+            if (Calls.current()?.state == android.telecom.Call.STATE_RINGING) startActivity(Intent(this, CallActivity::class.java))
             startSignal()
             ui.removeCallbacks(ticker)
             ui.post(ticker)
@@ -199,6 +224,8 @@ class MainActivity : ElderActivity() {
 
     override fun onPause() {
         super.onPause()
+        Calls.unlisten(callChanged)
+        contentResolver.unregisterContentObserver(smsChanged)
         // Also cancels a pending caregiver timer and the crash-streak reset.
         ui.removeCallbacksAndMessages(null)
         try {
@@ -566,6 +593,8 @@ class MainActivity : ElderActivity() {
             }
             val missed = if (spec.id == "calls") {
                 CallLogs.missedSince(this, prefs().getLong("missed_seen", 0L))
+            } else if (spec.id == "messages") {
+                newMessages.size
             } else {
                 0
             }
@@ -612,9 +641,30 @@ class MainActivity : ElderActivity() {
         val size = Ui.dp(this, 34)
         banner.setCompoundDrawablesRelative(getDrawable(R.drawable.ic_tile_call)?.apply { setTint(Color.WHITE); setBounds(0, 0, size, size) }, null, null, null)
         banner.compoundDrawablePadding = Ui.dp(this, 12)
+        banner.setBackgroundResource(R.drawable.banner_call)
+        if (Calls.current() != null) {
+            banner.text = getString(R.string.return_to_call)
+            banner.visibility = View.VISIBLE
+            banner.setOnClickListener { startActivity(Intent(this, CallActivity::class.java)) }
+            return
+        }
         val since = prefs().getLong("missed_seen", 0L)
-        val calls = CallLogs.missedCalls(this, since)
+        // Strangers who were kept silent stay in the call list, but don't ask to be called back.
+        val quiet = People.contactsOnly(this) && CallSettings.isPhoneApp(this)
+        val calls = CallLogs.missedCalls(this, since).filter { !quiet || People.name(this, it.number) != null }
         val missed = calls.firstOrNull()
+        val writer = newMessages.firstOrNull()
+        if (missed == null && writer != null) {
+            banner.background = Ui.pressable(this, Ui.PURPLE)
+            banner.setCompoundDrawablesRelative(getDrawable(R.drawable.ic_tile_messages)?.apply { setTint(Color.WHITE); setBounds(0, 0, size, size) }, null, null, null)
+            banner.text = getString(R.string.new_message, writer.title)
+            banner.visibility = View.VISIBLE
+            banner.setOnClickListener {
+                startActivity(if (newMessages.size > 1) Intent(this, MessagesActivity::class.java)
+                else Intent(this, MessageActivity::class.java).putExtra(MessageActivity.EXTRA_ADDRESS, writer.address))
+            }
+            return
+        }
         if (missed == null) {
             banner.visibility = View.GONE
             return
@@ -656,7 +706,7 @@ class MainActivity : ElderActivity() {
     private fun tileSpecs(): List<TileSpec> = listOf(
         TileSpec("call", getString(R.string.tile_call), Ui.GREEN, filled = true,
             iconRes = R.drawable.ic_tile_call) { a ->
-            a.startActivity(Intent(Intent.ACTION_DIAL))
+            a.startActivity(Intent(a, DialActivity::class.java))
         },
         TileSpec("contacts", getString(R.string.tile_contacts), Ui.BLUE,
             iconRes = R.drawable.ic_tile_contacts) { a ->
@@ -672,7 +722,7 @@ class MainActivity : ElderActivity() {
         },
         TileSpec("messages", getString(R.string.tile_messages), Ui.PURPLE,
             iconRes = R.drawable.ic_tile_messages) { a ->
-            Apps.openSms(a)
+            if (Sms.isApp(a)) a.startActivity(Intent(a, MessagesActivity::class.java)) else Apps.openSms(a)
         },
     ) + (
         // Full-width row under the built-ins, only once the caregiver pinned someone.

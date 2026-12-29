@@ -3,7 +3,6 @@ package ge.elderfriend.launcher
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.ContactsContract
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,14 +17,22 @@ import android.widget.TextView
 class ContactsActivity : ElderActivity() {
 
     private val requestCode = 1
+    private var shown: List<Pair<String, String>> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showScreen()
+        // the phone's contacts are there at once; the SIM answers a moment later
+        kotlin.concurrent.thread {
+            SimContacts.load(this)
+            val now = loadContacts()
+            runOnUiThread { if (!isFinishing && now != shown) showScreen() }
+        }
     }
 
     private fun showScreen() {
         val people = loadContacts()
+        shown = people
         val granted = checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
         val title = Ui.title(this, getString(R.string.contacts))
         val body = when {
@@ -63,7 +70,11 @@ class ContactsActivity : ElderActivity() {
         val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         for ((name, number) in people) {
             val row = Ui.person(this, name, number) {
-                Ui.confirm(this, getString(R.string.call_question, name), number, who = name) { Apps.call(this, number) }
+                if (intent.getBooleanExtra(EXTRA_WRITE, false)) {
+                    startActivity(android.content.Intent(this, MessageActivity::class.java)
+                        .putExtra(MessageActivity.EXTRA_ADDRESS, number).putExtra(MessageActivity.EXTRA_ANSWER, true))
+                    finish()
+                } else Ui.confirm(this, getString(R.string.call_question, name), number, who = name) { Apps.call(this, number) }
             }
             rows.addView(row, Ui.matchWrap().also { it.bottomMargin = gap })
             letterRows.putIfAbsent(indexKey(name), row)
@@ -118,34 +129,8 @@ class ContactsActivity : ElderActivity() {
     }
 
     /** name -> number, first number per name, alphabetical. No cap: show all. */
-    private fun loadContacts(): List<Pair<String, String>> {
-        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) return emptyList()
+    private fun loadContacts(): List<Pair<String, String>> = Favourites.all(this).map { it.name to it.number }
 
-        val found = LinkedHashMap<String, String>()
-        try {
-            contentResolver.query(
-                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                arrayOf(
-                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                    ContactsContract.CommonDataKinds.Phone.NUMBER
-                ),
-                null,
-                null,
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE LOCALIZED ASC"
-            )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    val name = cursor.getString(0)?.trim().orEmpty()
-                    val number = cursor.getString(1)?.trim().orEmpty()
-                    if (name.isNotEmpty() && number.isNotEmpty() && !found.containsKey(name)) {
-                        found[name] = number
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            // Provider unavailable: the empty list path offers the stock app.
-        }
-        return found.map { it.key to it.value }
-    }
+    /** Picks who to write to instead of calling. */
+    companion object { const val EXTRA_WRITE = "write" }
 }
