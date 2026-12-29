@@ -47,7 +47,7 @@ import java.util.Locale
  * pressing Back used to be counted as a crash (that put the real phone on the
  * fallback screen).
  */
-class MainActivity : Activity() {
+class MainActivity : ElderActivity() {
 
     private companion object {
         const val TAG = "ElderfriendHome"
@@ -64,6 +64,7 @@ class MainActivity : Activity() {
         val id: String,
         val label: String,
         val color: Int,
+        val filled: Boolean = false,
         val pkg: String? = null,
         val iconRes: Int? = null,
         val onClick: (Activity) -> Unit
@@ -126,7 +127,7 @@ class MainActivity : Activity() {
     private fun bindSos() {
         val button = findViewById<View>(R.id.sos)
         val fill = android.graphics.drawable.ClipDrawable(
-            Ui.rounded(this, 0x66FFFFFF, 18), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL
+            Ui.rounded(this, 0x66FFFFFF, 46), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL
         )
         button.background = android.graphics.drawable.LayerDrawable(arrayOf(getDrawable(R.drawable.sos_bg), fill))
         val progress = android.animation.ValueAnimator.ofInt(0, 10000).setDuration(SOS_HOLD_MS)
@@ -157,7 +158,10 @@ class MainActivity : Activity() {
                     ui.removeCallbacks(trigger)
                     progress.cancel()
                     fill.level = 0
-                    if (!fired && event.actionMasked == MotionEvent.ACTION_UP) {
+                    // On a slow start the timer begins late, so go by how long the finger was really down.
+                    if (!fired && event.actionMasked == MotionEvent.ACTION_UP && event.eventTime - event.downTime >= SOS_HOLD_MS) {
+                        trigger.run()
+                    } else if (!fired && event.actionMasked == MotionEvent.ACTION_UP) {
                         val hint = getString(R.string.sos_hold_hint)
                         android.widget.Toast.makeText(this, hint, android.widget.Toast.LENGTH_LONG).show()
                         Speech.say(this, hint)
@@ -177,7 +181,7 @@ class MainActivity : Activity() {
             refreshClock()
             registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             showBattery(null)
-            placeStatus(sos)  // needs the date and battery text; before buildTiles, which sizes buttons to what's left
+            placeStatus()  // needs the date and battery text; before buildTiles, which sizes buttons to what's left
             buildTiles()
             showMissedBanner()
             startSignal()
@@ -357,30 +361,28 @@ class MainActivity : Activity() {
 
     private fun refreshClock() {
         clock?.text = DateFormat.getTimeFormat(this).format(Date())
-        val raw = LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
+        val locale = Locale.getDefault()
+        // day and month in the order each language writes them
+        val pattern = if (locale.language == "en") "EEEE, d MMMM" else DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+        val raw = LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale))
         dateView?.text = raw.replaceFirstChar { it.titlecase(Locale.getDefault()) }
     }
 
     /**
-     * Battery, signal and "no network": next to the clock; with the SOS button there, on the date's line
-     * if everything fits on one line, otherwise on their own row.
+     * Battery, signal and "no network": on the date's line if everything fits, otherwise on their own row.
      */
-    private fun placeStatus(sos: Boolean) {
+    private fun placeStatus() {
         val dateRow = findViewById<LinearLayout>(R.id.date_row)
-        if (sos && dateRow.width == 0) {  // not measured yet
-            dateRow.post { if (ready) { placeStatus(sos); buildTiles() } }
+        if (dateRow.width == 0) {  // not measured yet
+            dateRow.post { if (ready) { placeStatus(); buildTiles() } }
         }
         val ids = listOf(R.id.battery, R.id.signal, R.id.no_network)
         val battery = findViewById<TextView>(R.id.battery)
         val date = findViewById<TextView>(R.id.date)
-        val statusWidth = battery.paint.measureText(battery.text.toString()) + Ui.dp(this, 16 + 44 + 16)
-        val fitsDateRow = dateRow.width > 0 && date.paint.measureText(date.text.toString()) + statusWidth <= dateRow.width
-        val targetId = when {
-            !sos -> R.id.clock_row
-            fitsDateRow -> R.id.date_row
-            else -> R.id.status_row
-        }
+        val bolt = if (battery.compoundDrawablesRelative[2] != null) 24 else 0
+        val statusWidth = battery.paint.measureText(battery.text.toString()) + Ui.dp(this, 16 + 38 + 16 + bolt)
+        val fits = dateRow.width > 0 && date.paint.measureText(date.text.toString()) + statusWidth <= dateRow.width
+        val targetId = if (fits) R.id.date_row else R.id.status_row
         val target = findViewById<LinearLayout>(targetId)
         for ((n, id) in ids.withIndex()) {
             val v = findViewById<View>(id)
@@ -404,12 +406,13 @@ class MainActivity : Activity() {
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL
         batteryView?.text = if (level < 0) "" else
-            "${level * 100 / scale}%" + if (charging) " ⚡" else ""
+            "${level * 100 / scale}%"
+        batteryView?.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, if (level >= 0 && charging) R.drawable.ic_bolt else 0, 0)
         val pct = level * 100 / scale
         val low = level >= 0 && pct <= 20 && !charging
-        batteryView?.setTextColor(if (low) 0xFFFF6B6B.toInt() else 0xFFFFFFFF.toInt())  // red while low, like the banner
+        batteryView?.setTextColor(if (low) Ui.RED else Ui.INK)  // red while low, like the banner
         findViewById<TextView>(R.id.battery_banner)?.apply {
-            text = "🔋 " + getString(R.string.battery_low, pct)
+            text = getString(R.string.battery_low, pct)
             visibility = if (low) View.VISIBLE else View.GONE
         }
     }
@@ -501,14 +504,14 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER
         isClickable = false
         elevation = Ui.dp(this@MainActivity, 8).toFloat()
-        background = Ui.rounded(this@MainActivity, Color.parseColor("#FFD32F2F"), 18)
+        background = Ui.rounded(this@MainActivity, Ui.RED, 18)
     }
 
     private fun buildTiles() {
         val scroll = findViewById<View>(R.id.tiles_scroll)
         val grid = findViewById<GridLayout>(R.id.tiles)
         grid.removeAllViews()
-        val margin = Ui.dp(this, 6)
+        val margin = Ui.dp(this, 5)
         val specs = tileSpecs().filter { spec ->
             // Never show a dead button for an app that is not installed.
             store.visible(spec.id) && (spec.pkg == null || Apps.isInstalled(this, spec.pkg))
@@ -552,7 +555,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            val view = Ui.tile(this, spec.label, spec.color, icon) {
+            val view = Ui.tile(this, spec.label, spec.color, icon, spec.pkg == null, spec.filled, span(i) == cols) {
                 // A missing dialer/camera/etc. must show a message, not crash the home screen.
                 try {
                     spec.onClick(this)
@@ -576,7 +579,7 @@ class MainActivity : Activity() {
                             if (tileHeight < Ui.dp(this@MainActivity, 70)) setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                         },
                         FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.END).also {
-                            it.setMargins(0, Ui.dp(this@MainActivity, 4), Ui.dp(this@MainActivity, 4), 0)
+                            it.setMargins(0, Ui.dp(this@MainActivity, 8), Ui.dp(this@MainActivity, 8), 0)
                         }
                     )
                 }
@@ -590,7 +593,7 @@ class MainActivity : Activity() {
             lp.width = 0
             lp.height = tileHeight
             // Too short for a useful icon (it would be a dot): show the name alone.
-            if (tileHeight < Ui.dp(this, 70)) (view as? android.view.ViewGroup)?.let { g ->
+            if (tileHeight < Ui.dp(this, 82)) (view as? android.view.ViewGroup)?.let { g ->
                 for (k in 0 until g.childCount) if (g.getChildAt(k) is android.widget.ImageView) g.getChildAt(k).visibility = View.GONE
             }
             lp.setMargins(margin, margin, margin, margin)
@@ -606,6 +609,9 @@ class MainActivity : Activity() {
 
     private fun showMissedBanner() {
         val banner = findViewById<TextView>(R.id.missed_banner) ?: return
+        val size = Ui.dp(this, 34)
+        banner.setCompoundDrawablesRelative(getDrawable(R.drawable.ic_tile_call)?.apply { setTint(Color.WHITE); setBounds(0, 0, size, size) }, null, null, null)
+        banner.compoundDrawablePadding = Ui.dp(this, 12)
         val since = prefs().getLong("missed_seen", 0L)
         val calls = CallLogs.missedCalls(this, since)
         val missed = calls.firstOrNull()
@@ -617,7 +623,7 @@ class MainActivity : Activity() {
         val people = calls.map { it.number.filter(Char::isDigit).takeLast(9) }.distinct().size
         if (people > 1) {
             // Several callers: show who was last and open the list instead of guessing whom to call.
-            banner.text = "📞 " + getString(R.string.missed_banner_many, missed.name, people - 1)
+            banner.text = getString(R.string.missed_banner_many, missed.name, people - 1)
             banner.visibility = View.VISIBLE
             banner.setOnClickListener {
                 startActivity(Intent(this, CallsActivity::class.java))
@@ -631,14 +637,14 @@ class MainActivity : Activity() {
         val day = android.text.format.DateUtils.getRelativeTimeSpanString(
             missed.date, now, android.text.format.DateUtils.DAY_IN_MILLIS
         ).toString().let { d -> if (d.any(Char::isDigit)) d else d.lowercase() }  // "Yesterday" -> "yesterday", keep "Nov 20"
-        banner.text = "📞 " + when {
+        banner.text = when {
             calls.size > 1 -> getString(R.string.missed_banner_repeat, missed.name, calls.size)
             today -> getString(R.string.missed_banner, missed.name, time)
             else -> getString(R.string.missed_banner_day, missed.name, day, time)
         }
         banner.visibility = View.VISIBLE
         banner.setOnClickListener {
-            Ui.confirm(this, getString(R.string.confirm_call, missed.name), missed.number) {
+            Ui.confirm(this, getString(R.string.confirm_call, missed.name), missed.number, who = missed.name) {
                 // Calling back answers the missed call, so the banner and badge clear.
                 prefs().edit().putLong("missed_seen", System.currentTimeMillis()).apply()
                 Apps.call(this, missed.number)
@@ -648,30 +654,30 @@ class MainActivity : Activity() {
 
     /** Order matters: left to right, top to bottom, two per row. */
     private fun tileSpecs(): List<TileSpec> = listOf(
-        TileSpec("call", getString(R.string.tile_call), Color.parseColor("#FF146C3A"),
+        TileSpec("call", getString(R.string.tile_call), Ui.GREEN, filled = true,
             iconRes = R.drawable.ic_tile_call) { a ->
             a.startActivity(Intent(Intent.ACTION_DIAL))
         },
-        TileSpec("contacts", getString(R.string.tile_contacts), Color.parseColor("#FF0B4F9C"),
+        TileSpec("contacts", getString(R.string.tile_contacts), Ui.BLUE,
             iconRes = R.drawable.ic_tile_contacts) { a ->
             a.startActivity(Intent(a, ContactsActivity::class.java))
         },
-        TileSpec("calls", getString(R.string.tile_calls), Color.parseColor("#FF1F6E5A"),
+        TileSpec("calls", getString(R.string.tile_calls), Ui.GREEN,
             iconRes = R.drawable.ic_tile_recent) { a ->
             a.startActivity(Intent(a, CallsActivity::class.java))
         },
-        TileSpec("camera", getString(R.string.tile_camera), Color.parseColor("#FF8A4B00"),
+        TileSpec("camera", getString(R.string.tile_camera), Ui.BROWN,
             iconRes = R.drawable.ic_tile_camera) { a ->
             a.startActivity(Intent(a, CameraActivity::class.java))
         },
-        TileSpec("messages", getString(R.string.tile_messages), Color.parseColor("#FF5B3A9C"),
+        TileSpec("messages", getString(R.string.tile_messages), Ui.PURPLE,
             iconRes = R.drawable.ic_tile_messages) { a ->
             Apps.openSms(a)
         },
     ) + (
         // Full-width row under the built-ins, only once the caregiver pinned someone.
         if (Favourites.list(this).isEmpty()) emptyList() else listOf(
-            TileSpec(WIDE, getString(R.string.tile_favourites), Color.parseColor("#FFC27C0E"),
+            TileSpec(WIDE, getString(R.string.tile_favourites), Ui.TERRACOTTA, filled = true,
                 iconRes = R.drawable.ic_tile_favourites) { a ->
                 a.startActivity(Intent(a, FavouritesActivity::class.java))
             }
@@ -679,7 +685,7 @@ class MainActivity : Activity() {
     ) + store.apps().map { pkg ->
         // Apps the caregiver picked; the id is the package, never a built-in id.
         val label = Apps.label(this, pkg)
-        TileSpec("app:$pkg", label, Color.WHITE, pkg) { a -> Apps.launchOrSay(a, pkg, label) }
+        TileSpec("app:$pkg", label, Ui.INK, pkg = pkg) { a -> Apps.launchOrSay(a, pkg, label) }
     }
 
     // ------------------------------------------------- flight-safety systems
@@ -707,45 +713,22 @@ class MainActivity : Activity() {
 
     private fun showSafeMode() {
         ready = false
-        val ctx = this
-        val box = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-            gravity = Gravity.CENTER
-            setPadding(Ui.dp(ctx, 20), Ui.dp(ctx, 30), Ui.dp(ctx, 20), Ui.dp(ctx, 20))
-        }
-        fun params(topMarginDp: Int) = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).also { it.setMargins(0, Ui.dp(ctx, topMarginDp), 0, 0) }
-
-        box.addView(
-            Ui.text(this, getString(R.string.safe_mode), 28f, Color.WHITE, true),
-            params(0)
-        )
-        box.addView(
-            Ui.bigButton(this, getString(R.string.retry), Color.parseColor("#FF146C3A"), 30f, 110) {
+        val message = Ui.text(this, getString(R.string.safe_mode), 26f, Ui.INK, true)
+        setContentView(Ui.page(this, null, Ui.scroll(this, message, true),
+            Ui.bigButton(this, getString(R.string.retry), Ui.GREEN, 30f, 110) {
                 prefs().edit().putInt("crash_streak", 0).apply()
                 recreate()
             },
-            params(24)
-        )
-        box.addView(
-            Ui.bigButton(this, getString(R.string.caregiver_settings), Color.parseColor("#FF0B4F9C"), 26f, 96) {
+            Ui.bigButton(this, getString(R.string.caregiver_settings), Ui.CARD, 26f, 84) {
                 try {
                     startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
                 } catch (e: Exception) {
                     // nothing else we can do here
                 }
             },
-            params(12)
-        )
-        box.addView(
-            Ui.bigButton(this, getString(R.string.caregiver), Color.parseColor("#FF444444"), 26f, 96) {
+            Ui.bigButton(this, getString(R.string.caregiver), Ui.CARD, 26f, 84) {
                 startActivity(Intent(this, CaregiverActivity::class.java))
-            },
-            params(12)
-        )
-        setContentView(box)
+            }
+        ))
     }
 }

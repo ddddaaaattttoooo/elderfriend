@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Elder" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF000000</item>
-        <item name="android:colorBackground">#FF000000</item>
-        <item name="android:colorAccent">#FFFFD400</item>
-        <item name="android:textColorPrimary">#FFFFFFFF</item>
-        <item name="android:textColorSecondary">#FFDDDDDD</item>
-        <item name="android:statusBarColor">#FF000000</item>
-        <item name="android:navigationBarColor">#FF000000</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+    <style name="Theme.Elder" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF3DFC4</item>
+        <item name="android:colorBackground">#FFF3DFC4</item>
+        <item name="android:colorAccent">#FF2F6B3F</item>
+        <item name="android:textColorPrimary">#FF3A2418</item>
+        <item name="android:textColorSecondary">#FF5E4334</item>
+        <item name="android:alertDialogTheme">@style/Theme.Elder.Alert</item>
+        <item name="android:statusBarColor">#FFF3DFC4</item>
+        <item name="android:navigationBarColor">#FFF3DFC4</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Theme.Elder.Alert" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#FF2F6B3F</item>
+        <item name="android:textColorPrimary">#FF3A2418</item>
+        <item name="android:colorBackgroundFloating">#FFFFF8EC</item>
     </style>
 </resources>

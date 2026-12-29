@@ -16,6 +16,12 @@ object Speech {
         ctx.getSharedPreferences("elder", Context.MODE_PRIVATE).edit().putBoolean("read_aloud", on).apply()
     }
 
+    fun stop() {
+        tts?.shutdown()
+        tts = null
+        ready = false
+    }
+
     fun say(ctx: Context, text: String) {
         if (!enabled(ctx)) return
         val engine = tts
@@ -26,12 +32,13 @@ object Speech {
         pending = text
         if (engine == null) {
             val app = ctx.applicationContext
+            val lang = ctx.getString(R.string.speech_lang)  // from the screen: it knows the chosen language
             // Georgian: ask RHVoice by name, so the caregiver doesn't have to make it the phone's default voice.
-            val engine = if (app.getString(R.string.speech_lang) == "ka" && Apps.isInstalled(app, RHVOICE)) RHVOICE else null
+            val engine = if (lang == "ka" && Apps.isInstalled(app, RHVOICE)) RHVOICE else null
             tts = TextToSpeech(app, { status ->
                 // Speak in the language Elderfriend shows; stay silent if the phone has no voice for it
                 // (better than reading Georgian text with a Russian or English voice).
-                val locale = java.util.Locale(app.getString(R.string.speech_lang))
+                val locale = java.util.Locale.forLanguageTag(lang)
                 ready = status == TextToSpeech.SUCCESS &&
                     (tts?.setLanguage(locale) ?: TextToSpeech.LANG_NOT_SUPPORTED) >= TextToSpeech.LANG_AVAILABLE
                 if (ready) pending?.let { tts?.speak(it, TextToSpeech.QUEUE_FLUSH, null, "ef") }

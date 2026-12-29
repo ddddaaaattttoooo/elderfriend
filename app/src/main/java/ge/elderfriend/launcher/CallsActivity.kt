@@ -1,21 +1,18 @@
 package ge.elderfriend.launcher
 
 import android.Manifest
-import android.app.Activity
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Bundle
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import java.util.Date
 
 /**
  * Recent calls, newest first. Missed calls are red and say so, so one screen covers
  * both "who called me" and "whom did I miss". Opening it counts the missed calls as seen.
  */
-class CallsActivity : Activity() {
+class CallsActivity : ElderActivity() {
 
     private val requestCode = 2
 
@@ -29,109 +26,27 @@ class CallsActivity : Activity() {
     private fun showScreen() {
         getSharedPreferences("elder", MODE_PRIVATE).edit()
             .putLong("missed_seen", System.currentTimeMillis()).apply()
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_home)
-            setPadding(Ui.dp(this@CallsActivity, 8), Ui.dp(this@CallsActivity, 10), Ui.dp(this@CallsActivity, 8), Ui.dp(this@CallsActivity, 8))
-        }
-        root.addView(
-            Ui.text(
-                this,
-                getString(R.string.recent_title),
-                26f,
-                Color.parseColor("#FFB9C6D2")
-            ),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-
         val entries = loadCalls()
-        if (entries.isEmpty()) {
-            val granted = checkSelfPermission(Manifest.permission.READ_CALL_LOG) ==
-                PackageManager.PERMISSION_GRANTED
-            root.addView(
-                if (granted) {
-                    Ui.text(
-                        this,
-                        getString(R.string.no_recent),
-                        26f,
-                        Color.parseColor("#FFB9C6D2"),
-                        true
-                    ).apply { gravity = android.view.Gravity.CENTER }
-                } else {
-                    Ui.bigButton(
-                        this,
-                        getString(R.string.grant_access),
-                        Color.parseColor("#FF0B4F9C"),
-                        30f,
-                        160
-                    ) {
-                        requestPermissions(arrayOf(Manifest.permission.READ_CALL_LOG), requestCode)
-                    }
-                },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
-            )
+        val granted = checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+        val body = if (entries.isEmpty()) {
+            Ui.text(this, if (granted) getString(R.string.no_recent) else "", 28f, Ui.INK, true)
         } else {
-            val scroll = ScrollView(this)
             val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            val margin = Ui.dp(this, 5)
-            val columns = 1
-            val tileHeight = Ui.dp(this, 116)
-            val colors = intArrayOf(Color.parseColor("#FF146C3A"), Color.parseColor("#FF0B4F9C"))
-            entries.forEachIndexed { index, entry ->
-                val tile = Ui.tile(
-                    this,
-                    entry.label,
-                    if (entry.missed) Color.parseColor("#FFA32B26") else colors[(index / columns) % colors.size],
-                    subtitle = if (entry.missed) {
-                        getString(R.string.missed_mark) + " · " + entry.time
-                    } else {
-                        entry.time
-                    }
-                ) {
-                    Ui.confirm(this, getString(R.string.call_question, entry.label), entry.number) {
+            for (entry in entries) {
+                val sub = if (entry.missed) getString(R.string.missed_mark) + " · " + entry.time else entry.time
+                val row = Ui.person(this, entry.label, sub, if (entry.missed) Ui.RED else Ui.SOFT) {
+                    Ui.confirm(this, getString(R.string.call_question, entry.label), entry.number, who = entry.label) {
                         Apps.call(this, entry.number)
                     }
                 }
-                val params = LinearLayout.LayoutParams(0, tileHeight, 1f).also {
-                    it.setMargins(margin, margin, margin, margin)
-                }
-                if (index % columns == 0) {
-                    rows.addView(
-                        LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL },
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        )
-                    )
-                }
-                (rows.getChildAt(rows.childCount - 1) as LinearLayout).addView(tile, params)
+                rows.addView(row, Ui.matchWrap().also { it.bottomMargin = Ui.dp(this, 10) })
             }
-            scroll.addView(
-                rows,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            )
-            root.addView(
-                scroll,
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
-            )
+            Ui.scroll(this, rows)
         }
-
-        root.addView(
-            Ui.bigButton(this, getString(R.string.home), Color.parseColor("#FF2A2A2A"), 30f, 96) {
-                finish()
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-        setContentView(root)
+        val ask = if (granted) null else Ui.bigButton(this, getString(R.string.grant_access), Ui.GREEN, 28f, 104) {
+            requestPermissions(arrayOf(Manifest.permission.READ_CALL_LOG), requestCode)
+        }
+        setContentView(Ui.page(this, getString(R.string.recent_title), body, *listOfNotNull(ask, Ui.homeButton(this)).toTypedArray()))
     }
 
     override fun onRequestPermissionsResult(

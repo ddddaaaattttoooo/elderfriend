@@ -1,7 +1,7 @@
 package ge.elderfriend.launcher
 
 import android.app.Activity
-import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -9,7 +9,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.graphics.drawable.VectorDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -27,6 +26,20 @@ import android.widget.TextView
  * button is recognisable at a glance.
  */
 object Ui {
+
+    // The palette of the Elderfriend banner: ink on warm paper, with a few strong colours for meaning.
+    val PAPER = Color.parseColor("#FFF3DFC4")
+    val CARD = Color.parseColor("#FFFFF8EC")
+    val INK = Color.parseColor("#FF3A2418")
+    val SOFT = Color.parseColor("#FF5E4334")
+    val LINE = Color.parseColor("#FFE5CDAE")
+    val GREEN = Color.parseColor("#FF2F6B3F")
+    val RED = Color.parseColor("#FFB3261E")
+    val TERRACOTTA = Color.parseColor("#FFC2452D")
+    val BLUE = Color.parseColor("#FF1F4E79")
+    val PURPLE = Color.parseColor("#FF5A3796")
+    val BROWN = Color.parseColor("#FF8A4B00")
+    val YELLOW = Color.parseColor("#FFF2B632")
 
     /** Caregiver's text size choice: 1.0 normal, 1.15 large, 1.3 extra large. */
     fun chosenScale(ctx: Context): Float =
@@ -71,13 +84,18 @@ object Ui {
         val dm = root.resources.displayMetrics
         val minPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, dm)
         val paint = android.text.TextPaint(labels[0].paint)
-        fun fits(l: TextView, px: Float): Boolean {
+        // laid out for real, so Arabic, Hindi or Thai letters (taller than Latin ones) are measured right
+        fun layout(l: TextView, px: Float): android.text.StaticLayout {
             paint.textSize = px
             val w = l.width - l.paddingLeft - l.paddingRight
-            val h = l.height - l.paddingTop - l.paddingBottom
-            val lines = if (l.maxLines >= 2) l.text.split(' ').filter { it.isNotEmpty() } else listOf(l.text.toString())
-            val lineH = paint.fontMetrics.let { it.descent - it.ascent }
-            return lines.all { paint.measureText(it) <= w } && lineH * minOf(lines.size, l.maxLines) <= h
+            return android.text.StaticLayout.Builder.obtain(l.text, 0, l.text.length, paint, w)
+                .setIncludePad(false).setUseLineSpacingFromFallbacks(true).build()
+        }
+        fun fits(l: TextView, px: Float): Boolean {
+            val it = layout(l, px)
+            val words = if (l.maxLines >= 2) l.text.split(' ') else listOf(l.text.toString())
+            return it.lineCount <= l.maxLines && it.height <= l.height - l.paddingTop - l.paddingBottom &&
+                words.all { word -> paint.measureText(word) <= it.width }  // never break inside a word
         }
         var best = Float.MAX_VALUE
         for (l in labels) {
@@ -93,6 +111,10 @@ object Ui {
             l.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE)
             l.setTextSize(TypedValue.COMPLEX_UNIT_PX, best)
         }
+        // one height for the names under the icons, so the icons line up too
+        val under = labels.filter { it.layoutParams.height > 0 }
+        val tallest = under.maxOfOrNull { layout(it, best).height + it.paddingTop + it.paddingBottom } ?: return
+        for (l in under) l.layoutParams = l.layoutParams.apply { height = maxOf(tallest, dp(l.context, 34)) }
     }
 
     fun setScale(ctx: Context, value: Float) {
@@ -108,96 +130,147 @@ object Ui {
             cornerRadius = dp(ctx, radiusDp).toFloat()
         }
 
+    /** [rounded] with the ink outline every card and button has. */
+    fun outlined(ctx: Context, color: Int, radiusDp: Int = 20): GradientDrawable =
+        rounded(ctx, color, radiusDp).apply { setStroke(dp(ctx, 3), INK) }
 
-    /** Rounded background that visibly darkens while pressed (taps need feedback). */
-    /** [color] at 14 % over white: a light card that still reads as that colour. */
-    fun tint(color: Int): Int {
-        fun mix(c: Int) = 255 - (255 - c) * 14 / 100
-        return Color.rgb(mix(Color.red(color)), mix(Color.green(color)), mix(Color.blue(color)))
-    }
-
-    fun pressable(ctx: Context, color: Int, radiusDp: Int, pressColor: Int = 0x33000000): RippleDrawable =
+    /** Outlined background that visibly changes while pressed (taps need feedback). */
+    fun pressable(ctx: Context, color: Int, radiusDp: Int = 20): RippleDrawable =
         RippleDrawable(
-            ColorStateList.valueOf(pressColor),
-            rounded(ctx, color, radiusDp),
+            ColorStateList.valueOf(if (onColor(color) == Color.WHITE) 0x40FFFFFF else 0x333A2418),
+            outlined(ctx, color, radiusDp),
             rounded(ctx, Color.WHITE, radiusDp)
         )
 
-    /** A rounded panel used by the setup and caregiver screens. */
-    fun card(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
+    /** Text colour that reads on [bg]. */
+    fun onColor(bg: Int): Int = if (Color.luminance(bg) < 0.35f) Color.WHITE else INK
+
+    fun matchWrap(topDp: Int = 0, ctx: Context? = null): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also {
+            if (ctx != null) it.setMargins(0, dp(ctx, topDp), 0, 0)
+        }
+
+    /** A full screen: title on top, [body] filling the middle, then the pinned [buttons]. */
+    fun page(ctx: Context, title: CharSequence?, body: View, vararg buttons: View): LinearLayout =
+        LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(PAPER)
+            setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 12))
+            if (title != null) addView(title(ctx, title), matchWrap())
+            addView(body, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            for (b in buttons) addView(b, matchWrap(10, ctx))
+        }
+
+    /** Vertical scrolling without a bar: it would run over the card edges, and a cut-off row already says "more". */
+    fun scroll(ctx: Context, content: View, fill: Boolean = false): android.widget.ScrollView =
+        android.widget.ScrollView(ctx).apply {
+            isVerticalScrollBarEnabled = false
+            isFillViewport = fill
+            addView(content)
+        }
+
+    fun homeButton(activity: Activity): Button =
+        bigButton(activity, activity.getString(R.string.home), INK, 28f, 80) { activity.finish() }
+
+    fun title(ctx: Context, value: CharSequence): TextView =
+        text(ctx, value, 29f, INK, true).apply {
+            gravity = Gravity.START
+            setPadding(dp(ctx, 6), 0, dp(ctx, 6), dp(ctx, 8))
+        }
+
+    fun sectionTitle(ctx: Context, value: CharSequence): TextView =
+        text(ctx, value, 18f, Color.parseColor("#FFA83A25"), true).apply {
+            gravity = Gravity.START
+            setPadding(dp(ctx, 8), dp(ctx, 16), dp(ctx, 8), dp(ctx, 4))
+        }
+
+    fun note(ctx: Context, value: CharSequence): TextView =
+        text(ctx, value, 18f, SOFT).apply {
+            gravity = Gravity.START
+            setLineSpacing(dp(ctx, 3).toFloat(), 1f)
+            setPadding(dp(ctx, 6), 0, dp(ctx, 6), dp(ctx, 10))
+        }
+
+    fun madeBy(ctx: Context): TextView =
+        text(ctx, ctx.getString(R.string.made_by), 16f, SOFT).apply { setPadding(0, dp(ctx, 20), 0, dp(ctx, 8)) }
+
+    /** An outlined card holding [rows] with a thin line between them. */
+    fun group(ctx: Context, rows: List<View>): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded(ctx, Color.parseColor("#FF18212D"), 22)
-        elevation = dp(ctx, 2).toFloat()
-        setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 16))
+        background = outlined(ctx, CARD)
+        setPadding(dp(ctx, 3), dp(ctx, 3), dp(ctx, 3), dp(ctx, 3))
+        clipToOutline = true
+        rows.forEachIndexed { i, row ->
+            if (i > 0) addView(View(ctx).apply { setBackgroundColor(LINE) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(ctx, 2)))
+            addView(row, matchWrap())
+        }
     }
 
-    /**
-     * "Apps on the home screen": the chosen apps as icon + name, and a button
-     * to the picker. Used by setup and caregiver mode; rebuild it on resume.
-     */
-    fun appsCard(activity: Activity, store: TileStore): LinearLayout {
-        val ctx = activity
-        val c = card(ctx)
-        c.addView(sectionTitle(ctx, ctx.getString(R.string.caregiver_apps)))
-        c.addView(note(ctx, ctx.getString(R.string.apps_note)).also {
-            it.setPadding(0, dp(ctx, 6), 0, dp(ctx, 10))
-        })
-        val chosen = store.apps().filter { Apps.isInstalled(ctx, it) }
-        if (chosen.isEmpty()) {
-            c.addView(note(ctx, ctx.getString(R.string.no_apps_chosen)).also {
-                it.setPadding(0, 0, 0, dp(ctx, 4))
-            })
+    /** One line of a [group]: icon, label (with a smaller [sub] line), and a [value] or [end] view on the right. */
+    fun row(
+        ctx: Context,
+        label: CharSequence,
+        value: CharSequence? = null,
+        sub: CharSequence? = null,
+        icon: Drawable? = null,
+        iconTint: Int? = null,
+        end: View? = null,
+        onClick: (() -> Unit)? = null
+    ): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(ctx, 62)
+        setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8))
+        if (icon != null) addView(ImageView(ctx).apply {
+            setImageDrawable(icon)
+            if (iconTint != null) setColorFilter(iconTint)
+        }, LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40)).also { it.marginEnd = dp(ctx, 14) })
+        addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text(ctx, label, 21f, INK, true).apply { gravity = Gravity.START; textAlignment = View.TEXT_ALIGNMENT_VIEW_START })
+            if (!sub.isNullOrEmpty()) addView(text(ctx, sub, 17f, SOFT).apply { gravity = Gravity.START; textAlignment = View.TEXT_ALIGNMENT_VIEW_START })
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        if (value != null) addView(text(ctx, value, 18f, SOFT, true).apply {
+            maxWidth = dp(ctx, 150)
+            gravity = Gravity.END
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).also { it.marginStart = dp(ctx, 10) })
+        if (end != null) addView(end, LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40)).also { it.marginStart = dp(ctx, 10) })
+        if (onClick != null) {
+            background = RippleDrawable(ColorStateList.valueOf(0x333A2418), null, rounded(ctx, Color.WHITE, 0))
+            setOnClickListener { onClick() }
         }
-        for (pkg in chosen) {
-            c.addView(LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(ctx, 6), 0, dp(ctx, 6))
-                addView(ImageView(ctx).apply { setImageDrawable(Apps.icon(ctx, pkg)) },
-                    LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 44)))
-                addView(text(ctx, Apps.label(ctx, pkg), 22f, Color.WHITE).apply {
-                    gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).also {
-                    it.setMargins(dp(ctx, 14), 0, 0, 0)
-                })
-            })
-        }
-        c.addView(
-            bigButton(ctx, ctx.getString(R.string.choose_apps), Color.parseColor("#FF0B6E4F"), 24f, 80) {
-                ctx.startActivity(android.content.Intent(ctx, AppPickerActivity::class.java))
-            },
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also { it.setMargins(0, dp(ctx, 10), 0, 0) }
-        )
-        return c
     }
 
-    /** Checkboxes for the built-in tiles (call, contacts, …). */
-    fun builtInTilesCard(activity: Activity, store: TileStore): LinearLayout {
-        val ctx = activity
-        val c = card(ctx)
-        c.addView(sectionTitle(ctx, ctx.getString(R.string.caregiver_tiles)))
-        c.addView(note(ctx, ctx.getString(R.string.setup_tiles_note)).also {
-            it.setPadding(0, dp(ctx, 6), 0, dp(ctx, 8))
-        })
-        val tint = ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-            intArrayOf(Color.parseColor("#FF22C55E"), Color.parseColor("#FF90A4AE"))
-        )
-        for (id in TileStore.BUILT_IN) {
-            c.addView(android.widget.CheckBox(ctx).apply {
-                text = builtInLabel(ctx, id)
-                isChecked = store.visible(id)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
-                setTextColor(Color.WHITE)
-                buttonTintList = tint
-                isFocusable = false
-                minHeight = dp(ctx, 62)
-                setPadding(dp(ctx, 4), dp(ctx, 8), 0, dp(ctx, 8))
-                setOnCheckedChangeListener { _, checked -> store.setVisible(id, checked) }
-            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        }
-        return c
+    /** The app's own tick box; the row around it takes the tap. */
+    fun tick(ctx: Context, on: Boolean): android.widget.CheckBox = android.widget.CheckBox(ctx).apply {
+        setButtonDrawable(R.drawable.tick)
+        background = null
+        isChecked = on
+        isClickable = false
+        isFocusable = false
     }
+
+    /** A row with a tick box; [onChange] gets the new state. */
+    fun tickRow(ctx: Context, label: CharSequence, on: Boolean, sub: CharSequence? = null, icon: Drawable? = null,
+                iconTint: Int? = null, onChange: (Boolean) -> Unit): LinearLayout {
+        val box = tick(ctx, on)
+        return row(ctx, label, sub = sub, icon = icon, iconTint = iconTint, end = box) {
+            box.isChecked = !box.isChecked
+            onChange(box.isChecked)
+        }
+    }
+
+    /** Tick rows for the built-in tiles (call, contacts, …). */
+    fun builtInTiles(ctx: Context, store: TileStore): LinearLayout = group(ctx, TileStore.BUILT_IN.map { id ->
+        val (icon, color) = when (id) {
+            "call" -> R.drawable.ic_tile_call to GREEN
+            "contacts" -> R.drawable.ic_tile_contacts to BLUE
+            "calls" -> R.drawable.ic_tile_recent to GREEN
+            "camera" -> R.drawable.ic_tile_camera to BROWN
+            else -> R.drawable.ic_tile_messages to PURPLE
+        }
+        tickRow(ctx, builtInLabel(ctx, id), store.visible(id), icon = ctx.getDrawable(icon), iconTint = color) { store.setVisible(id, it) }
+    })
 
     fun builtInLabel(ctx: Context, id: String): String = ctx.getString(
         when (id) {
@@ -209,20 +282,11 @@ object Ui {
         }
     )
 
-    fun sectionTitle(ctx: Context, value: CharSequence): TextView =
-        text(ctx, value, 23f, Color.WHITE, true).apply { gravity = Gravity.START }
-
-    fun note(ctx: Context, value: CharSequence): TextView =
-        text(ctx, value, 18f, Color.parseColor("#FFB9C6D4")).apply {
-            gravity = Gravity.START
-            setLineSpacing(dp(ctx, 4).toFloat(), 1f)
-        }
-
     fun text(
         ctx: Context,
         value: CharSequence,
         sizeSp: Float,
-        color: Int = Color.WHITE,
+        color: Int = INK,
         bold: Boolean = false
     ): TextView = TextView(ctx).apply {
         text = value
@@ -230,176 +294,201 @@ object Ui {
         setTextColor(color)
         gravity = Gravity.CENTER
         if (bold) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        // phone numbers keep their order ("+995…") in Arabic, Hebrew, Persian and Urdu too
+        if (value.isNotEmpty() && value.all { it.isDigit() || it in "+ ()-" }) textDirection = View.TEXT_DIRECTION_LTR
     }
 
     /**
-     * A tile. With an icon: white card + big logo (used on the home screen).
-     * Without an icon: the old coloured, word-based tile (used for contacts).
+     * A home screen tile: icon and name, stacked, or side by side when [wide].
+     * [icon] is tinted with [color], or white on [color] when [filled]; app logos keep their own colours.
      * The whole tile is the target; the label is in contentDescription too.
      */
     fun tile(
         ctx: Context,
         label: String,
-        bg: Int,
-        icon: Drawable? = null,
-        subtitle: String? = null,
+        color: Int,
+        icon: Drawable?,
+        ownIcon: Boolean,
+        filled: Boolean,
+        wide: Boolean,
         onClick: () -> Unit
     ): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
+        orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         gravity = Gravity.CENTER
         isClickable = true
         isFocusable = false
-        contentDescription = if (subtitle.isNullOrEmpty()) label else "$label, $subtitle"
-        setOnClickListener { Speech.say(ctx, label); onClick() }
-        val s = scale(ctx)
-        if (icon != null) {
-            // White card, big logo, and the name underneath: the logo is
-            // recognised at a glance, the name settles any doubt.
-            // Built-in tiles get a soft wash of their own colour so each one is
-            // told apart by colour too; app logos keep a plain white card.
-            val vector = icon is VectorDrawable
-            background = pressable(ctx, if (vector) tint(bg) else Color.WHITE, 22)
-            elevation = dp(ctx, 3).toFloat()
-            val iconView = ImageView(ctx).apply {
-                setImageDrawable(icon)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                if (vector) setColorFilter(bg)
-            }
-            val name = text(ctx, label, 24f, Color.parseColor("#FF1F2937"), true).apply {
-                // Several words may wrap to 2 lines (smaller, so the icon stays the main thing);
-                // a single word stays on 1 so it never splits.
-                maxLines = if (' ' in label.trim()) 2 else 1
-                setAutoSizeTextTypeUniformWithConfiguration(14, ((if (maxLines == 2) 19 else 28) * s).toInt(), 1, TypedValue.COMPLEX_UNIT_SP)
-            }
-            setPadding(dp(ctx, 12), dp(ctx, 8), dp(ctx, 12), dp(ctx, 6))
-            addView(iconView, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-            name.tag = TILE_LABEL
-            name.setPadding(0, dp(ctx, 2), 0, 0)
-            addView(name, LinearLayout.LayoutParams(MATCH_PARENT, dp(ctx, if (name.maxLines == 2) 44 else 38)))
-        } else {
-            background = pressable(ctx, bg, 18, 0x40FFFFFF)
-            setPadding(dp(ctx, 10), dp(ctx, 10), dp(ctx, 10), dp(ctx, 10))
-            addView(
-                text(ctx, label, 30f, Color.WHITE, true).apply {
-                    // Shrink long names instead of splitting words ("Alekcan / dra").
-                    setAutoSizeTextTypeUniformWithConfiguration(
-                        12, (36 * s).toInt(), 1, TypedValue.COMPLEX_UNIT_SP
-                    )
-                    maxLines = 1
-                },
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+        contentDescription = label
+        setOnClickListener { if (firstTap()) { Speech.say(ctx, label); onClick() } }
+        background = pressable(ctx, if (filled) color else CARD)
+        val iconView = ImageView(ctx).apply {
+            setImageDrawable(icon)
+            scaleType = if (wide) ImageView.ScaleType.FIT_END else ImageView.ScaleType.FIT_CENTER
+            if (ownIcon) setColorFilter(if (filled) Color.WHITE else color)
+        }
+        val name = text(ctx, label, 24f, if (filled) Color.WHITE else INK, true).apply {
+            // Several words may wrap to 2 lines; a single word stays on 1 so it never splits.
+            maxLines = if (!wide && ' ' in label.trim()) 2 else 1
+            setAutoSizeTextTypeUniformWithConfiguration(
+                14, (28 * scale(ctx)).toInt(), 1, TypedValue.COMPLEX_UNIT_SP
             )
-            if (!subtitle.isNullOrEmpty()) {
-                addView(
-                    text(ctx, subtitle, 20f, Color.parseColor("#E6FFFFFF"), false).apply {
-                        setAutoSizeTextTypeUniformWithConfiguration(
-                            12, 24, 1, TypedValue.COMPLEX_UNIT_SP
-                        )
-                        maxLines = 1
-                    },
-                    LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-                )
-            }
+            includeFontPadding = false  // the measured height is the real one, so letters like g are never cut
+            tag = TILE_LABEL
+        }
+        if (wide) {
+            // icon and name share the middle of the row
+            setPadding(dp(ctx, 12), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12))
+            addView(iconView, LinearLayout.LayoutParams(0, MATCH_PARENT, 0.62f).also { it.marginEnd = dp(ctx, 14) })
+            name.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            addView(name, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+        } else {
+            setPadding(dp(ctx, 10), dp(ctx, 10), dp(ctx, 10), dp(ctx, 8))
+            addView(iconView, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            name.setPadding(0, dp(ctx, 2), 0, 0)
+            addView(name, LinearLayout.LayoutParams(MATCH_PARENT, dp(ctx, if (name.maxLines == 2) 64 else 44)))
         }
     }
+
+    /** Photo or first letter in a circle. The colour comes from the name, so a person looks the same everywhere. */
+    fun avatar(ctx: Context, name: String, photo: Drawable?, sizeDp: Int): View {
+        if (photo != null) return ImageView(ctx).apply {
+            setImageDrawable(photo)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = outlined(ctx, CARD, sizeDp)
+            foreground = outlined(ctx, Color.TRANSPARENT, sizeDp)
+            clipToOutline = true
+        }
+        val colors = listOf(TERRACOTTA, BLUE, GREEN, PURPLE, BROWN)
+        val color = colors[Math.floorMod(name.hashCode(), colors.size)]
+        // a bare number has no useful first letter
+        val letter = name.trim().firstOrNull()?.takeIf { it.isLetter() }
+        return TextView(ctx).apply {
+            background = outlined(ctx, color, sizeDp)
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, sizeDp * 0.5f)
+            // Georgian capitals (Mtavruli) are missing from older phones: keep those letters as they are
+            text = letter?.let { if (it.code in 0x10A0..0x10FF) it.toString() else it.uppercase() } ?: "#"
+        }
+    }
+
+    /** A person in a list: avatar, name, and a line below (number, or when they called). */
+    fun person(ctx: Context, name: String, sub: String, subColor: Int = SOFT, onClick: () -> Unit): View =
+        LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = pressable(ctx, CARD)
+            minimumHeight = dp(ctx, 100)
+            setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10))
+            contentDescription = "$name, $sub"
+            isFocusable = false
+            setOnClickListener { if (firstTap()) { Speech.say(ctx, name); onClick() } }
+            addView(avatar(ctx, name, null, 60), LinearLayout.LayoutParams(dp(ctx, 60), dp(ctx, 60)))
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(ctx, name, 25f, INK, true).apply { gravity = Gravity.START; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
+                addView(text(ctx, sub, 19f, subColor, subColor != SOFT).apply { gravity = Gravity.START; maxLines = 2 })
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).also { it.marginStart = dp(ctx, 14) })
+        }
 
     fun bigButton(
         ctx: Context,
         label: CharSequence,
         bg: Int,
-        sizeSp: Float = 30f,
-        heightDp: Int = 96,
-        fg: Int = Color.WHITE,
+        sizeSp: Float = 28f,
+        heightDp: Int = 80,
         onClick: (() -> Unit)? = null
     ): Button = Button(ctx).apply {
         text = label
         isAllCaps = false
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp * scale(ctx))
-        setTextColor(fg)
-        background = pressable(ctx, bg, 16, 0x40FFFFFF)
+        setTextColor(onColor(bg))
+        typeface = Typeface.DEFAULT_BOLD
+        background = pressable(ctx, bg)
         stateListAnimator = null
         isFocusable = false
         minHeight = dp(ctx, heightDp)
         minimumHeight = dp(ctx, heightDp)
-        setPadding(dp(ctx, 10), dp(ctx, 10), dp(ctx, 10), dp(ctx, 10))
+        setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8))
         if (onClick != null) setOnClickListener { onClick() }
     }
 
-    private fun dialogBox(ctx: Context): LinearLayout =
-        LinearLayout(ctx).apply {
+    /** The last question on screen. A shaky double tap must not leave a second one underneath: the new one replaces it. */
+    private var shown = java.lang.ref.WeakReference<Dialog>(null)
+
+    private fun Dialog.showAlone() {
+        try { shown.get()?.dismiss() } catch (e: IllegalArgumentException) { /* its screen is already gone */ }
+        shown = java.lang.ref.WeakReference(this)
+        show()
+    }
+
+    private var lastTap = 0L
+
+    /** False for the second tap of a shaky double tap, which would open the same screen twice. */
+    private fun firstTap(): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        return (now - lastTap > 600).also { if (it) lastTap = now }
+    }
+
+    /** A question or message that takes the whole screen: [middle] centred, [buttons] pinned below. */
+    private fun fullScreen(activity: Activity, bg: Int, middle: List<View>, buttons: List<View>): Dialog {
+        val ctx = activity
+        val dialog = Dialog(ctx, R.style.Theme_Elder)
+        val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-            setPadding(dp(ctx, 20), dp(ctx, 26), dp(ctx, 20), dp(ctx, 20))
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(ctx, 8), dp(ctx, 12), dp(ctx, 8), dp(ctx, 12))
+            for (v in middle) addView(v, v.layoutParams ?: matchWrap(10, ctx))
         }
-
-    private fun buttonRow(ctx: Context, yes: Button, no: Button): LinearLayout =
-        LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(yes, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).also {
-                it.setMargins(dp(ctx, 6), dp(ctx, 18), dp(ctx, 6), 0)
-            })
-            addView(no, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).also {
-                it.setMargins(dp(ctx, 6), dp(ctx, 18), dp(ctx, 6), 0)
-            })
+        // scrolls only when very large text leaves no room
+        val scroll = scroll(ctx, box, true)
+        val root = page(ctx, null, scroll, *buttons.toTypedArray())
+        root.setBackgroundColor(bg)
+        dialog.setContentView(root)
+        dialog.window?.apply {
+            statusBarColor = bg
+            navigationBarColor = bg
+            if (onColor(bg) == Color.WHITE) decorView.systemUiVisibility = 0  // light icons on a dark screen
         }
+        return dialog
+    }
 
-    /** One option in a [choose] sheet. */
-    fun confirm(activity: Activity, question: String, subtitle: String? = null, onYes: () -> Unit) {
+    /** [question] with an enormous Yes / No; [who] adds that person's circle above it. */
+    fun confirm(activity: Activity, question: String, subtitle: String? = null, who: String? = null, photo: Drawable? = null, onYes: () -> Unit) {
         val ctx = activity
         Speech.say(ctx, question)
-        val box = dialogBox(ctx)
-        box.addView(
-            text(ctx, question, 28f, Color.WHITE, true).apply {
-                setAutoSizeTextTypeUniformWithConfiguration(
-                    16, 32, 1, TypedValue.COMPLEX_UNIT_SP
-                )
-                maxLines = 2
-            },
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        )
-        if (!subtitle.isNullOrEmpty()) {
-            box.addView(
-                text(ctx, subtitle, 24f, Color.parseColor("#E6FFFFFF"), false).apply {
-                    setAutoSizeTextTypeUniformWithConfiguration(
-                        14, 26, 1, TypedValue.COMPLEX_UNIT_SP
-                    )
-                    maxLines = 1
-                    setPadding(0, 0, 0, dp(ctx, 6))
-                },
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-            )
+        val middle = mutableListOf<View>()
+        if (who != null) middle += avatar(ctx, who, photo, 140).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(ctx, 140), dp(ctx, 140))
         }
-        val yes = bigButton(ctx, ctx.getString(R.string.yes), Color.parseColor("#FF146C3A"), 34f, 110)
-        val no = bigButton(ctx, ctx.getString(R.string.no), Color.parseColor("#FF505050"), 34f, 110)
-        box.addView(buttonRow(ctx, yes, no))
-        val dialog = AlertDialog.Builder(ctx, android.R.style.Theme_Material_Dialog_Alert)
-            .setView(box)
-            .create()
+        middle += text(ctx, question, 34f, INK, true)
+        if (!subtitle.isNullOrEmpty()) middle += text(ctx, subtitle, 23f, SOFT)
+        val yes = bigButton(ctx, ctx.getString(R.string.yes), GREEN, 34f, 124)
+        val no = bigButton(ctx, ctx.getString(R.string.no), CARD, 34f, 104)
+        val dialog = fullScreen(ctx, PAPER, middle, listOf(yes, no))
         yes.setOnClickListener {
             dialog.dismiss()
             onYes()
         }
         no.setOnClickListener { dialog.dismiss() }
-        dialog.show()
+        dialog.showAlone()
     }
 
     /** Big countdown with one CANCEL button; [onDone] runs when it reaches 0 unless cancelled. */
     fun countdown(activity: Activity, seconds: Int, label: (Int) -> String, onDone: () -> Unit) {
         val ctx = activity
-        val box = dialogBox(ctx)
-        val title = text(ctx, label(seconds), 32f, Color.WHITE, true)
-        box.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        val cancel = bigButton(ctx, ctx.getString(R.string.sos_cancel), Color.parseColor("#FF505050"), 36f, 130)
-        box.addView(
-            cancel,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also {
-                it.setMargins(dp(ctx, 6), dp(ctx, 18), dp(ctx, 6), 0)
-            }
-        )
-        val dialog = AlertDialog.Builder(ctx, android.R.style.Theme_Material_Dialog_Alert)
-            .setView(box)
-            .create()
+        val title = text(ctx, label(seconds), 30f, Color.WHITE, true)
+        val number = TextView(ctx).apply {
+            text = seconds.toString()
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 170f)
+            includeFontPadding = false
+        }
+        val cancel = bigButton(ctx, ctx.getString(R.string.sos_cancel), CARD, 40f, 170)
+        val dialog = fullScreen(ctx, RED, listOf(title, number), listOf(cancel))
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         var left = seconds
         val tick = object : Runnable {
@@ -412,36 +501,23 @@ object Ui {
                     return
                 }
                 title.text = label(left)
+                number.text = left.toString()
                 handler.postDelayed(this, 1000)
             }
         }
         // Back or CANCEL stops the countdown.
         dialog.setOnDismissListener { handler.removeCallbacks(tick) }
         cancel.setOnClickListener { dialog.dismiss() }
-        dialog.show()
+        dialog.showAlone()
         Speech.say(ctx, label(seconds))
         handler.postDelayed(tick, 1000)
     }
 
     /** Big "this needs a person" message with one big dismissal button. */
     fun info(activity: Activity, message: String) {
-        val ctx = activity
-        val box = dialogBox(ctx)
-        box.addView(
-            text(ctx, message, 30f, Color.WHITE, true),
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        )
-        val ok = bigButton(ctx, ctx.getString(R.string.close), Color.parseColor("#FF505050"), 30f, 96)
-        box.addView(
-            ok,
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also {
-                it.setMargins(dp(ctx, 6), dp(ctx, 18), dp(ctx, 6), 0)
-            }
-        )
-        val dialog = AlertDialog.Builder(ctx, android.R.style.Theme_Material_Dialog_Alert)
-            .setView(box)
-            .create()
+        val ok = bigButton(activity, activity.getString(R.string.close), INK, 30f, 104)
+        val dialog = fullScreen(activity, PAPER, listOf(text(activity, message, 30f, INK, true)), listOf(ok))
         ok.setOnClickListener { dialog.dismiss() }
-        dialog.show()
+        dialog.showAlone()
     }
 }

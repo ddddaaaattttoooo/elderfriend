@@ -54,7 +54,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
-        android:supportsRtl="false"
+        android:supportsRtl="true"
         android:theme="@style/Theme.Elder">
 
         <activity
@@ -110,6 +110,14 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Elder" />
+
+        <activity
+            android:name=".LanguageActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|locale|layoutDirection|fontScale"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Elder"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".AppPickerActivity"

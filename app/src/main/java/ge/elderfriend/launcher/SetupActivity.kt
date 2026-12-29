@@ -1,171 +1,150 @@
 package ge.elderfriend.launcher
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
+import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 
 /**
- * First-run setup for the person who prepares the phone: permissions, which
- * tiles to show, and making Elderfriend the home app. Every step is optional
- * and can be repeated later from caregiver mode.
+ * First-run setup for the person who prepares the phone, one question per page: permissions, buttons, apps,
+ * and making Elderfriend the home app. Every step is optional and can be repeated later from caregiver mode,
+ * which also opens the buttons page by itself ([EXTRA_BUTTONS]).
  */
-class SetupActivity : Activity() {
+class SetupActivity : ElderActivity() {
 
     private val requestCode = 3
+    private val onlyButtons by lazy { intent.getBooleanExtra(EXTRA_BUTTONS, false) }
     private lateinit var store: TileStore
-    private lateinit var root: LinearLayout
+    private var step = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = TileStore(this)
+        step = savedInstanceState?.getInt("step") ?: 1
     }
 
-    /** Rebuilt on every resume so the apps card shows what the picker saved. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("step", step)
+    }
+
+    /** Rebuilt on every resume so the apps page shows what the picker saved. */
     override fun onResume() {
         super.onResume()
         showScreen()
     }
 
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (step > 1) go(step - 1) else super.onBackPressed()
+    }
+
+    private fun go(to: Int) {
+        step = to
+        showScreen()
+    }
+
     private fun showScreen() {
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(
-                Ui.dp(this@SetupActivity, 16), Ui.dp(this@SetupActivity, 24),
-                Ui.dp(this@SetupActivity, 16), Ui.dp(this@SetupActivity, 16)
-            )
+        if (onlyButtons) {
+            show(getString(R.string.caregiver_tiles), listOf(Ui.note(this, getString(R.string.setup_tiles_note)), Ui.builtInTiles(this, store)),
+                main(R.string.setup_done) { finish() })
+            return
         }
-
-        root.addView(header(), matchWrap())
-        root.addView(permissionsCard(), matchWrap().also { it.setMargins(0, Ui.dp(this, 16), 0, 0) })
-        root.addView(Ui.appsCard(this, store), matchWrap().also { it.setMargins(0, Ui.dp(this, 14), 0, 0) })
-        root.addView(Ui.builtInTilesCard(this, store), matchWrap().also { it.setMargins(0, Ui.dp(this, 14), 0, 0) })
-        root.addView(homeCard(), matchWrap().also { it.setMargins(0, Ui.dp(this, 14), 0, 0) })
-
-        addButton(getString(R.string.setup_done), "#FF15803D", 92f)
-        addButton(getString(R.string.close), "#FF374151", 80f)
-
-        root.addView(
-            Ui.text(this, getString(R.string.made_by), 18f, Color.parseColor("#FF7A8794")).apply {
-                gravity = Gravity.CENTER
-            },
-            matchWrap().also { it.setMargins(0, Ui.dp(this, 24), 0, Ui.dp(this, 8)) }
-        )
-
-        val scroll = ScrollView(this).apply {
-            setBackgroundResource(R.drawable.bg_home)
-            addView(root)
-        }
-        setContentView(scroll)
-        scroll.post { scroll.scrollTo(0, 0) }
-    }
-
-    private fun matchWrap(): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-
-    private fun header(): LinearLayout {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = Ui.rounded(this@SetupActivity, Color.parseColor("#FF1E2A3A"), 24)
-            elevation = Ui.dp(this@SetupActivity, 3).toFloat()
-            setPadding(
-                Ui.dp(this@SetupActivity, 18), Ui.dp(this@SetupActivity, 18),
-                Ui.dp(this@SetupActivity, 18), Ui.dp(this@SetupActivity, 18)
-            )
-        }
-        row.addView(ImageView(this).apply {
-            setImageResource(R.mipmap.ic_launcher)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(Ui.dp(this, 72), Ui.dp(this, 72)).also {
-            it.setMargins(0, 0, Ui.dp(this, 14), 0)
-        })
-        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(Ui.text(this, getString(R.string.setup_title), 25f, Color.WHITE, true).apply {
-            gravity = Gravity.START
-        })
-        column.addView(Ui.note(this, getString(R.string.setup_intro)).also {
-            it.setPadding(0, Ui.dp(this, 6), 0, 0)
-        })
-        row.addView(column, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        return row
-    }
-
-    private fun permissionsCard(): LinearLayout {
-        val card = Ui.card(this)
-        card.addView(Ui.sectionTitle(this, getString(R.string.caregiver_permissions)))
-        card.addView(Ui.note(this, getString(R.string.setup_permissions_note)).also {
-            it.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 12))
-        })
-        val ok = permissionsOk()
-        card.addView(
-            Ui.bigButton(
-                this,
-                if (ok) getString(R.string.caregiver_permissions) + "  ✓" else getString(R.string.grant_access),
-                Color.parseColor(if (ok) "#FF15803D" else "#FFB45309"),
-                24f,
-                80
-            ) { askPermissions() },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-        return card
-    }
-
-
-    private fun homeCard(): LinearLayout {
-        val card = Ui.card(this)
-        card.addView(Ui.sectionTitle(this, getString(R.string.caregiver_home)))
-        card.addView(Ui.note(this, getString(R.string.setup_home_note)).also {
-            it.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 12))
-        })
-        card.addView(
-            Ui.bigButton(this, getString(R.string.caregiver_home), Color.parseColor("#FF5B3A9C"), 24f, 80) {
-                try {
-                    startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS))
-                } catch (e: Exception) {
-                    Ui.info(this, getString(R.string.unknown))
+        val back = Ui.bigButton(this, getString(R.string.back), Ui.CARD, 24f, 64) { go(step - 1) }
+        when (step) {
+            1 -> {
+                val rows = PERMISSIONS.map { (names, label, why) ->
+                    Ui.row(this, getString(label), sub = getString(why), end = Ui.tick(this, names.all(::granted)))
                 }
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-        return card
-    }
-
-    private fun permissionsOk(): Boolean = listOf(
-        Manifest.permission.READ_CONTACTS,
-        Manifest.permission.READ_CALL_LOG,
-        Manifest.permission.CALL_PHONE,
-        Manifest.permission.READ_PHONE_STATE
-    ).all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-
-    private fun askPermissions() {
-        val wanted = listOf(
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_PHONE_STATE
-        ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (wanted.isEmpty()) {
-            Ui.info(this, getString(R.string.caregiver_permissions) + ": OK")
-        } else {
-            requestPermissions(wanted.toTypedArray(), requestCode)
+                // "Language" stays readable for someone who can't read the current one
+                val english = if (getString(R.string.speech_lang) == "en") null else "Language"
+                val language = Ui.row(this, getString(R.string.language), Lang.name(getString(R.string.speech_lang).replace("zh-CN", "zh-Hans").replace("zh-TW", "zh-Hant")), sub = english) {
+                    startActivity(Intent(this, LanguageActivity::class.java))
+                }
+                val logo = ImageView(this).apply {
+                    setImageResource(R.drawable.logo_banner)
+                    adjustViewBounds = true
+                    contentDescription = getString(R.string.app_name)
+                    setPadding(Ui.dp(context, 6), Ui.dp(context, 4), Ui.dp(context, 6), Ui.dp(context, 14))
+                }
+                val body = listOf(logo, Ui.title(this, getString(R.string.setup_title)),
+                    Ui.note(this, getString(R.string.setup_intro)), Ui.group(this, listOf(language)),
+                    android.view.View(this).apply { minimumHeight = Ui.dp(context, 12) }, Ui.group(this, rows), Ui.madeBy(this))
+                if (PERMISSIONS.all { (names) -> names.all(::granted) }) {
+                    show(null, body, main(R.string.next) { go(2) })
+                } else {
+                    show(null, body, main(R.string.grant_access) { askPermissions() },
+                        Ui.bigButton(this, getString(R.string.skip), Ui.CARD, 24f, 64) { go(2) })
+                }
+            }
+            2 -> show(getString(R.string.caregiver_tiles),
+                listOf(Ui.note(this, getString(R.string.setup_tiles_note)), Ui.builtInTiles(this, store)),
+                main(R.string.next) { go(3) }, back)
+            3 -> {
+                val chosen = store.apps().filter { Apps.isInstalled(this, it) }
+                val list = if (chosen.isEmpty()) Ui.note(this, getString(R.string.no_apps_chosen))
+                else Ui.group(this, chosen.map { Ui.row(this, Apps.label(this, it), icon = Apps.icon(this, it)) })
+                val pick = Ui.bigButton(this, getString(R.string.choose_apps), Ui.CARD, 24f, 68) {
+                    startActivity(Intent(this, AppPickerActivity::class.java))
+                }
+                pick.layoutParams = Ui.matchWrap(12, this)
+                show(getString(R.string.caregiver_apps), listOf(Ui.note(this, getString(R.string.apps_note)), list, pick),
+                    main(R.string.next) { go(4) }, back)
+            }
+            else -> {
+                val steps = Ui.text(this, getString(R.string.setup_home_steps), 21f, Ui.INK, true).apply {
+                    gravity = android.view.Gravity.START
+                    setLineSpacing(Ui.dp(context, 10).toFloat(), 1f)
+                    background = Ui.outlined(context, Ui.CARD)
+                    setPadding(Ui.dp(context, 18), Ui.dp(context, 14), Ui.dp(context, 18), Ui.dp(context, 14))
+                }
+                show(getString(R.string.setup_home_title), listOf(Ui.note(this, getString(R.string.setup_home_note)), steps),
+                    main(R.string.caregiver_home) {
+                        try {
+                            startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS))
+                        } catch (e: Exception) {
+                            Ui.info(this, getString(R.string.unknown))
+                        }
+                    },
+                    Ui.bigButton(this, getString(R.string.setup_done), Ui.CARD, 24f, 64) { finishSetup() })
+            }
         }
     }
+
+    private fun main(label: Int, onClick: () -> Unit) = Ui.bigButton(this, getString(label), Ui.GREEN, 27f, 84, onClick)
+
+    /** The page: progress on top, the content (scrolls when it has to), the buttons always in reach. */
+    private fun show(title: String?, content: List<View>, vararg buttons: View) {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            if (!onlyButtons) addView(progress(), Ui.matchWrap())
+            if (title != null) addView(Ui.title(context, title), Ui.matchWrap())
+            for (v in content) addView(v, v.layoutParams ?: Ui.matchWrap())
+        }
+        setContentView(Ui.page(this, null, Ui.scroll(this, column), *buttons))
+    }
+
+    private fun progress(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(Ui.dp(context, 6), Ui.dp(context, 4), Ui.dp(context, 6), Ui.dp(context, 10))
+        addView(LinearLayout(context).apply {
+            for (i in 1..STEPS) addView(View(context).apply {
+                background = Ui.rounded(context, if (i <= step) Ui.GREEN else 0xFFDDBF98.toInt(), 5)
+            }, LinearLayout.LayoutParams(0, Ui.dp(context, 10), 1f).also { if (i > 1) it.marginStart = Ui.dp(context, 8) })
+        }, Ui.matchWrap())
+        addView(Ui.text(context, getString(R.string.setup_step, step, STEPS), 16f, Ui.SOFT, true).apply {
+            gravity = android.view.Gravity.START
+            setPadding(0, Ui.dp(context, 8), 0, 0)
+        }, Ui.matchWrap())
+    }
+
+    private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun askPermissions() =
+        requestPermissions(PERMISSIONS.flatMap { it.first }.filterNot(::granted).toTypedArray(), requestCode)
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -184,12 +163,15 @@ class SetupActivity : Activity() {
         finish()
     }
 
-    private fun addButton(label: String, color: String, heightDp: Float) {
-        root.addView(
-            Ui.bigButton(this, label, Color.parseColor(color), 27f, heightDp.toInt()) { finishSetup() },
-            matchWrap().also { it.setMargins(0, Ui.dp(this, 14), 0, 0) }
+    companion object {
+        const val EXTRA_BUTTONS = "buttons"
+        private const val STEPS = 4
+
+        /** permissions, their name, why they are needed */
+        private val PERMISSIONS = listOf(
+            Triple(listOf(Manifest.permission.READ_CONTACTS), R.string.contacts, R.string.why_contacts),
+            Triple(listOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE), R.string.group_phone, R.string.why_phone),
+            Triple(listOf(Manifest.permission.READ_CALL_LOG), R.string.perm_call_log, R.string.why_call_log)
         )
     }
-
-
 }

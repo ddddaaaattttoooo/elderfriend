@@ -39,10 +39,7 @@
     <string name="close">დახურვა</string>
 
     <string name="safe_mode">Elderfriend არ ჩაირთო.\n\nგახსენით „ტელეფონის პარამეტრები“ და აირჩიეთ სხვა მთავარი ეკრანი.</string>
-    <string name="how_to_call">როგორ დავურეკოთ %1$s-ს?</string>
     <string name="call_question">დავურეკოთ %1$s?</string>
-    <string name="call_phone">ჩვეულებრივი ზარი</string>
-    <string name="cancel">გაუქმება</string>
     <string name="tile_calls">ზარები</string>
     <string name="recent_title">ბოლო ზარები</string>
     <string name="no_recent">ზარები არ არის</string>
@@ -50,8 +47,7 @@
     <string name="setup_title">მოგესალმებით Elderfriend-ში</string>
     <string name="setup_intro">რამდენიმე შეხება და ტელეფონი მზადაა.</string>
     <string name="setup_done">მზადაა</string>
-    <string name="made_by">შექმნილია ddddaaaattttoooo</string>
-    <string name="setup_permissions_note">კონტაქტები, ზარების ჟურნალი და ტელეფონზე წვდომა. საჭიროა სახელების, ზარებისა და გამოტოვებულებისთვის.</string>
+    <string name="made_by">შექმნა დათო დათუკიშვილმა (ddddaaaattttoooo)</string>
     <string name="setup_tiles_note">მონიშნეთ ღილაკები, რომლებიც უნდა იყოს მთავარ ეკრანზე.</string>
     <string name="setup_home_note">გახადეთ Elderfriend მთავარი ეკრანი, რომ ტელეფონის ჩართვისას გაიხსნას.</string>
     <string name="caregiver_intro">ოჯახის ეკრანი. აქ არაფერი იცვლება შეუქცევადად.</string>
@@ -65,7 +61,6 @@
     <string name="search">ძებნა</string>
     <string name="add_number">დამატება: %1$s</string>
     <string name="add_number_name">სახელი (შეიძლება ცარიელი დარჩეს)</string>
-    <string name="apps_chosen">არჩეულია: %1$d</string>
     <string name="tile_sos">SOS</string>
     <string name="sos_sending">ადგილმდებარეობის გაგზავნა…</string>
     <string name="sos_sms">SOS! დახმარება მჭირდება. სად ვარ: %1$s</string>
@@ -75,16 +70,14 @@
     <string name="sos_cancel">გაუქმება</string>
     <string name="caregiver_sos_explain">ამ ნომერზე გაიგზავნება SMS ადგილმდებარეობით, შემდეგ დაირეკება.</string>
     <string name="caregiver_sos_set">SOS ნომერი</string>
-    <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">ტელეფონი %1$d%%-ზეა — გთხოვთ, დატენოთ</string>
     <string name="missed_banner">%1$s დაგირეკათ %2$s-ზე — გადარეკვა</string>
     <string name="missed_banner_day">%1$s დაგირეკათ %2$s, %3$s-ზე — გადარეკვა</string>
     <string name="missed_banner_repeat">%1$s დაგირეკათ %2$d-ჯერ — გადარეკვა</string>
     <string name="missed_banner_many">%1$s და კიდევ %2$d დაგირეკათ — ნახვა</string>
-    <string name="caregiver_fav_choose">რჩეული კონტაქტები (%1$d)</string>
-    <string name="choose_contacts">რჩეულების არჩევა</string>
-    <string name="contacts_note">მონიშნეთ ადამიანები, ვისაც ყველაზე ხშირად ურეკავს. ისინი გამოჩნდებიან „რჩეულებში“ მთავარ ეკრანზე.</string>
-    <string name="tile_favourites">რჩეულები</string>
+    <string name="choose_contacts">რჩეული კონტაქტების არჩევა</string>
+    <string name="contacts_note">მონიშნეთ ადამიანები, ვისაც ყველაზე ხშირად ურეკავს. ისინი გამოჩნდებიან „რჩეულ კონტაქტებში“ მთავარ ეკრანზე.</string>
+    <string name="tile_favourites">რჩეული კონტაქტები</string>
     <string name="caregiver_update">განახლების შემოწმება (%1$s)</string>
     <string name="caregiver_text_size">ტექსტის ზომა: %1$s</string>
     <string name="text_normal">ჩვეულებრივი</string>
@@ -98,4 +91,17 @@
     <string name="sos_test_sms">ეს SOS-ის შემოწმებაა. ყველაფერი კარგადაა.</string>
     <string name="sos_test_sent">გაიგზავნა. შეამოწმეთ, მოვიდა თუ არა შეტყობინება.</string>
     <string name="sos_test_failed">SMS ვერ გაიგზავნა.</string>
+    <string name="next">შემდეგი</string>
+    <string name="back">უკან</string>
+    <string name="skip">გამოტოვება</string>
+    <string name="setup_step">ნაბიჯი %1$d / %2$d</string>
+    <string name="perm_call_log">ზარების ჟურნალი</string>
+    <string name="why_contacts">სახელების საჩვენებლად</string>
+    <string name="why_phone">დასარეკად და სიგნალის საჩვენებლად</string>
+    <string name="why_call_log">გამოტოვებული ზარების საჩვენებლად</string>
+    <string name="setup_home_title">გახადეთ მთავარი ეკრანი</string>
+    <string name="setup_home_steps">1. შეეხეთ მწვანე ღილაკს\n2. აირჩიეთ Elderfriend\n3. დაბრუნდით აქ და შეეხეთ „მზადაა“</string>
+    <string name="group_easier">მოხერხებულობა</string>
+    <string name="language">ენა</string>
+    <string name="language_phone">როგორც ტელეფონში</string>
 </resources>

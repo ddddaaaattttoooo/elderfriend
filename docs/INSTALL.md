@@ -11,16 +11,14 @@ from the phone's notification shade or **Files → Downloads**.
 Android will ask to allow installing from this source (the browser or the file
 manager). Allow it once, then tap **Install**.
 
-## 2. Make it the home screen
+## 2. Follow the setup
 
-Press the **Home** button (or swipe up from the bottom). Android shows a choice
-of home apps:
+Open **Elderfriend**. It asks four things, one page each: permissions, which
+buttons to show, which apps to show, and making it the home screen. You can skip
+any of them and change everything later in caregiver mode.
 
-1. Pick **Elderfriend**.
-2. Tap **Always** (not "Just once").
-
-If the choice does not appear, open **Settings → Apps → Default apps → Home
-app** and choose Elderfriend.
+On the last page, tap **Choose home screen**, pick **Elderfriend**, go back and tap
+**Done**.
 
 ## 3. Allow the permissions
 
@@ -58,8 +56,8 @@ hidden — nothing to configure or remove.
 ### Caregiver settings
 
 Hold the clock at the top of the home screen for about **3 seconds**. The
-caregiver screen lets you hide tiles, reset the tile order and open Android
-settings. A quick tap on the clock does nothing, so it is hard to open by
+caregiver screen lets you choose the buttons, apps and favourites, change the text
+size, set the SOS number and open Android settings. A quick tap on the clock does nothing, so it is hard to open by
 accident.
 
 ## 5. Install with ADB (optional)

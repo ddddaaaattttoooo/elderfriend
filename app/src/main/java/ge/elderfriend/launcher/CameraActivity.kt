@@ -1,8 +1,6 @@
 package ge.elderfriend.launcher
 
-import android.app.Activity
 import android.content.Context
-import android.graphics.Color
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Bundle
@@ -14,7 +12,7 @@ import android.widget.LinearLayout
  * home. The flashlight is our own torch control (no extra permission) and is
  * always switched off when the screen closes, so it cannot drain the battery.
  */
-class CameraActivity : Activity() {
+class CameraActivity : ElderActivity() {
 
     private companion object {
         const val TAG = "ElderfriendCamera"
@@ -26,63 +24,26 @@ class CameraActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_home)
-            setPadding(Ui.dp(this@CameraActivity, 8), Ui.dp(this@CameraActivity, 10), Ui.dp(this@CameraActivity, 8), Ui.dp(this@CameraActivity, 8))
+        val photo = Ui.tile(this, getString(R.string.take_photo), Ui.GREEN, getDrawable(R.drawable.ic_tile_camera),
+            ownIcon = true, filled = true, wide = false) { Apps.takePhoto(this) } as LinearLayout
+        photo.setPadding(0, Ui.dp(this, 22), 0, Ui.dp(this, 12))
+        (photo.getChildAt(1) as android.widget.TextView).apply {  // the main button here: a bigger name than on the home screen
+            maxLines = 1
+            setAutoSizeTextTypeUniformWithConfiguration(16, 34, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+            layoutParams.height = Ui.dp(context, 60)
         }
-        root.addView(
-            Ui.text(this, getString(R.string.tile_camera), 24f, Color.parseColor("#FFB9C6D2")),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-
-        root.addView(
-            Ui.bigButton(this, getString(R.string.take_photo), Color.parseColor("#FF146C3A"), 34f, 140) {
-                Apps.takePhoto(this)
-            },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).also {
-                it.setMargins(0, Ui.dp(this, 10), 0, 0)
-            }
-        )
-
-        val torch = Ui.bigButton(
-            this,
-            getString(R.string.flashlight_off),
-            Color.parseColor("#FF8A4B00"),
-            32f,
-            140
-        ) { toggleTorch() }
+        val gallery = Ui.bigButton(this, getString(R.string.gallery), Ui.CARD, 30f) { Apps.openPhotos(this) }
+        val torch = Ui.bigButton(this, getString(R.string.flashlight_off), Ui.CARD, 30f) { toggleTorch() }
         torchButton = torch
-        root.addView(
-            torch,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).also {
-                it.setMargins(0, Ui.dp(this, 10), 0, 0)
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            for ((v, weight) in listOf(photo to 1.4f, gallery to 1f, torch to 1f)) {
+                addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, weight).also {
+                    if (childCount > 0) it.topMargin = Ui.dp(context, 10)
+                })
             }
-        )
-
-        root.addView(
-            Ui.bigButton(this, getString(R.string.gallery), Color.parseColor("#FF0B4F9C"), 32f, 140) {
-                Apps.openPhotos(this)
-            },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).also {
-                it.setMargins(0, Ui.dp(this, 10), 0, 0)
-            }
-        )
-
-        root.addView(
-            Ui.bigButton(this, getString(R.string.home), Color.parseColor("#FF2A2A2A"), 30f, 96) {
-                finish()
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).also { it.setMargins(0, Ui.dp(this, 10), 0, 0) }
-        )
-
-        setContentView(root)
+        }
+        setContentView(Ui.page(this, getString(R.string.tile_camera), body, Ui.homeButton(this)))
     }
 
     override fun onPause() {

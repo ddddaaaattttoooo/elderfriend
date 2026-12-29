@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_home"
+    android:background="#FFF3DFC4"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -12,7 +12,6 @@
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_header"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="14dp"
@@ -38,30 +37,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="#FFFFFFFF"
-                android:textSize="34sp"
+                android:maxLines="1"
+                android:textColor="#FF3A2418"
+                android:textSize="40sp"
                 android:textStyle="bold" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <!-- Shown only when the caregiver set an SOS number; sits right of the clock so the date gets the full width. -->
-            <Button
-                android:id="@+id/sos"
-                android:layout_width="wrap_content"
-                android:layout_height="64dp"
-                android:layout_marginStart="12dp"
-                android:background="@drawable/sos_bg"
-                android:minWidth="88dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:text="@string/tile_sos"
-                android:textColor="#FFFFFFFF"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
 
         </LinearLayout>
 
@@ -81,11 +60,11 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="#FFDDDDDD"
+            android:textColor="#FF5E4334"
             android:textSize="18sp" />
         </LinearLayout>
 
-        <!-- Battery and signal: next to the clock without SOS; with SOS on the date's line if they fit,
+        <!-- Battery and signal: on the date's line if they fit,
              otherwise here on their own row (MainActivity.placeStatus). -->
         <LinearLayout
             android:id="@+id/status_row"
@@ -99,14 +78,14 @@
                 android:id="@+id/battery"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#FFFFFFFF"
-                android:textSize="26sp"
+                android:textColor="#FF3A2418"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <ge.elderfriend.launcher.SignalBars
                 android:id="@+id/signal"
-                android:layout_width="44dp"
-                android:layout_height="26dp"
+                android:layout_width="38dp"
+                android:layout_height="22dp"
                 android:layout_marginStart="16dp" />
 
             <TextView
@@ -115,12 +94,26 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:text="@string/no_network"
-                android:textColor="#FFFF6B6B"
+                android:textColor="#FFB3261E"
                 android:textSize="18sp"
                 android:visibility="gone" />
         </LinearLayout>
         </LinearLayout>
 
+        <!-- Shown only when the caregiver set an SOS number. -->
+        <Button
+            android:id="@+id/sos"
+            android:layout_width="92dp"
+            android:layout_height="92dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/sos_bg"
+            android:padding="0dp"
+            android:stateListAnimator="@null"
+            android:text="@string/tile_sos"
+            android:textColor="#FFFFFFFF"
+            android:textSize="26dp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Shown below 20 % when not charging. -->
@@ -133,13 +126,15 @@
         android:autoSizeTextType="uniform"
         android:maxLines="2"
         android:layout_marginTop="6dp"
+        android:layout_marginStart="5dp"
+        android:layout_marginEnd="5dp"
         android:background="@drawable/banner_warn"
         android:gravity="center"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
-        android:textColor="#FF1F1300"
+        android:textColor="#FF3A2418"
         android:textSize="24sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -154,6 +149,8 @@
         android:autoSizeTextType="uniform"
         android:maxLines="2"
         android:layout_marginTop="6dp"
+        android:layout_marginStart="5dp"
+        android:layout_marginEnd="5dp"
         android:background="@drawable/banner_call"
         android:gravity="center"
         android:paddingStart="14dp"
@@ -195,6 +192,6 @@
         android:layout_height="40dp"
         android:gravity="center"
         android:text="@string/app_name"
-        android:textColor="#FF8FA3B0"
+        android:textColor="#FF5E4334"
         android:textSize="16sp" />
 </LinearLayout>

@@ -8,28 +8,28 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
-I made this for my great-grandmother. She's 87, and normal phones are a pain for
-her. So her home screen is one page of big buttons. No swiping, no tiny text,
-no hidden menus.
+> **New:** Elderfriend has a whole new look, from the home screen to setup and every menu, and it now speaks 45 languages. It comes with the next version, so the download still has the old look for now.
 
-Now anyone can use it. Everyone deserves a smart friend. Android 10+, free.
+I made this for my great-grandmother. She's 87, and a normal phone is hard for her
+to use. Elderfriend turns her home screen into one page of big buttons, with no
+swiping, no tiny text and no hidden menus.
+
+I made it for her first, and now I'm sharing it with everyone. Everyone deserves a smart
+friend. It's free and works on Android 10 and newer.
 
 <p align="center">
-  <img src="../assets/elderfriend-ad.gif" alt="Elderfriend: big buttons, who called in words, hold SOS for help, family one tap away" width="720">
-</p>
-
-<p align="center">
-  <img src="../docs/screenshots/home.png" alt="Home screen" width="23%">
-  <img src="../docs/screenshots/favourites.png" alt="Favourites" width="23%">
-  <img src="../docs/screenshots/caregiver.png" alt="Caregiver mode" width="23%">
-  <img src="../docs/screenshots/calls.png" alt="Calls" width="23%">
+  <img src="../docs/screenshots/setup.png" alt="Setup" width="19%">
+  <img src="../docs/screenshots/home.png" alt="Home screen" width="19%">
+  <img src="../docs/screenshots/favourites.png" alt="Favourites" width="19%">
+  <img src="../docs/screenshots/caregiver.png" alt="Caregiver mode" width="19%">
+  <img src="../docs/screenshots/calls.png" alt="Calls" width="19%">
 </p>
 
 <p align="center"><sub>Names and numbers in the screenshots are made up.</sub></p>
 
 ## What it does
 
-The home screen has big buttons for Call, Contacts, Calls, Camera and Messages, and one button for each person who matters. It asks "Call Mary?" before it calls anyone, so a wrong tap doesn't matter.
+The home screen has big buttons for Call, Contacts, Calls, Camera and Messages, and one button for each person who matters. It asks "Call Mary?" before it calls anyone, so a wrong tap is never a problem.
 
 If she misses a call, the home screen says who it was and when, and one tap calls back.
 
@@ -41,7 +41,7 @@ It also:
 - has three text sizes
 - warns when the battery is low
 - can show other apps like WhatsApp or Viber
-- speaks English, Русский and ქართული
+- speaks 45 languages, including English, ქართული, Русский, Español, Deutsch, العربية and हिन्दी. It follows the phone's language, or you pick one in setup
 
 No account, no ads, no tracking.
 
@@ -49,8 +49,8 @@ No account, no ads, no tracking.
 
 1. Download the latest `Elderfriend-*.apk` from **Releases**.
 2. Open it on the phone and allow the install.
-3. Press **Home**, choose **Elderfriend**, tap **Always**.
-4. Allow Contacts, Phone and Call log.
+3. Open **Elderfriend**.
+4. Follow the four setup steps: permissions, buttons, apps and home screen.
 
 More detail: [docs/INSTALL.md](../docs/INSTALL.md). Prefer a script?
 `tools/setup.sh Elderfriend.apk`. Prefer an AI helper? [PROMPT.md](../PROMPT.md).

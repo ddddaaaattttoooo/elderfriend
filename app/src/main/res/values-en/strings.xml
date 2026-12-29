@@ -39,10 +39,7 @@
     <string name="close">Close</string>
 
     <string name="safe_mode">Elderfriend did not start.\n\nOpen “Phone settings” and choose another home screen.</string>
-    <string name="how_to_call">How to call %1$s?</string>
     <string name="call_question">Call %1$s?</string>
-    <string name="call_phone">Phone call</string>
-    <string name="cancel">Cancel</string>
     <string name="tile_calls">Calls</string>
     <string name="recent_title">Recent calls</string>
     <string name="no_recent">No calls</string>
@@ -50,8 +47,7 @@
     <string name="setup_title">Welcome to Elderfriend</string>
     <string name="setup_intro">A few taps and the phone is ready for your family member.</string>
     <string name="setup_done">Done</string>
-    <string name="made_by">Made by ddddaaaattttoooo</string>
-    <string name="setup_permissions_note">Contacts, call log and phone access. Needed to show names, place calls and count missed calls.</string>
+    <string name="made_by">Made by Dato Datukishvili (ddddaaaattttoooo)</string>
     <string name="setup_tiles_note">Tick the buttons that should appear on the home screen.</string>
     <string name="setup_home_note">Make Elderfriend the default home app so it opens when the phone starts.</string>
     <string name="caregiver_intro">The screen for the family. Nothing here changes anything permanently.</string>
@@ -65,7 +61,6 @@
     <string name="search">Search</string>
     <string name="add_number">Add %1$s</string>
     <string name="add_number_name">Name (can be left empty)</string>
-    <string name="apps_chosen">Chosen: %1$d</string>
     <string name="tile_sos">SOS</string>
     <string name="sos_sending">Sending location…</string>
     <string name="sos_sms">SOS! I need help. My location: %1$s</string>
@@ -75,13 +70,11 @@
     <string name="sos_cancel">CANCEL</string>
     <string name="caregiver_sos_explain">This number gets a text with the location, then a call.</string>
     <string name="caregiver_sos_set">SOS number</string>
-    <string name="caregiver_sos_number">SOS: %1$s</string>
     <string name="battery_low">Phone is at %1$d%% — please charge it</string>
     <string name="missed_banner">%1$s called at %2$s — call back</string>
     <string name="missed_banner_day">%1$s called %2$s at %3$s — call back</string>
     <string name="missed_banner_repeat">You missed %2$d calls from %1$s — call back</string>
     <string name="missed_banner_many">%1$s and %2$d more called — see list</string>
-    <string name="caregiver_fav_choose">Favourite contacts (%1$d)</string>
     <string name="choose_contacts">Choose favourites</string>
     <string name="contacts_note">Tick the people your family member calls most. They appear under Favourites on the home screen.</string>
     <string name="tile_favourites">Favourites</string>
@@ -98,4 +91,17 @@
     <string name="sos_test_sms">This is an SOS test. Everything is fine.</string>
     <string name="sos_test_sent">Sent. Check that the message arrived.</string>
     <string name="sos_test_failed">The text could not be sent.</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="skip">Skip</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="perm_call_log">Call log</string>
+    <string name="why_contacts">to show names</string>
+    <string name="why_phone">to make calls and show the signal</string>
+    <string name="why_call_log">to show missed calls</string>
+    <string name="setup_home_title">Make it the home screen</string>
+    <string name="setup_home_steps">1. Tap the green button\n2. Pick Elderfriend\n3. Come back here and tap Done</string>
+    <string name="group_easier">Easier to use</string>
+    <string name="language">Language</string>
+    <string name="language_phone">Same as the phone</string>
 </resources>

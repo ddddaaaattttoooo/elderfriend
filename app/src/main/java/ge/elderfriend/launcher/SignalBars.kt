@@ -17,8 +17,8 @@ class SignalBars @JvmOverloads constructor(
     private var level = 3
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
-    private val active = Color.WHITE
-    private val inactive = Color.parseColor("#4DFFFFFF")
+    private val active = Ui.INK
+    private val inactive = Color.parseColor("#403A2418")
 
     fun setLevel(value: Int) {
         level = value.coerceIn(0, 4)
