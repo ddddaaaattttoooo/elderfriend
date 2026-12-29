@@ -8,7 +8,7 @@
   <a href="https://discord.gg/gr4uwUyYTG"><img alt="Join the Discord" src="https://img.shields.io/badge/Join-on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" /></a>
 </p>
 
-> **New:** Elderfriend has a whole new look, from the home screen to setup and every menu, and it now speaks 45 languages. It comes with the next version, so the download still has the old look for now.
+> **New in 1.8.0:** a whole new look, from the home screen to setup and every menu. It can now be the phone and SMS app too, and it speaks 45 languages.
 
 I made this for my great-grandmother. She's 87, and a normal phone is hard for her
 to use. Elderfriend turns her home screen into one page of big buttons, with no

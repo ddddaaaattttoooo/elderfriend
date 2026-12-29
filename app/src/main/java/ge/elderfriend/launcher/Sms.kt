@@ -41,6 +41,9 @@ object Sms {
 
     // ---- spam ----
 
+    /** How 1.8.0 saved the senders marked as spam. */
+    private fun old(address: String) = address.filter(Char::isDigit).takeLast(9)
+
     private val LINK = Regex(
         """(?i:https?://|www\.)\S+|(?i:\b[a-z0-9-]+(\.[a-z0-9-]+)+/\S*)|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|info|top|xyz|site|online|shop|link|click|ge|ru|io|ly|cc|app)\b"""
     )
@@ -68,7 +71,7 @@ object Sms {
     fun markSpam(ctx: Context, address: String, spam: Boolean) {
         val k = key(ctx, address)
         prefs(ctx).edit()
-            .putStringSet("spam_yes", if (spam) set(ctx, "spam_yes") + k else set(ctx, "spam_yes") - k)
+            .putStringSet("spam_yes", if (spam) set(ctx, "spam_yes") + k else set(ctx, "spam_yes") - k - old(address))
             .putStringSet("spam_no", if (spam) set(ctx, "spam_no") - k else set(ctx, "spam_no") + k).apply()
     }
 
@@ -79,7 +82,7 @@ object Sms {
         val k = key(ctx, address)
         return when {
             known || k in set(ctx, "spam_no") -> false
-            k in set(ctx, "spam_yes") -> !(hasCode(body) && !hasLink(body))
+            k in set(ctx, "spam_yes") || old(address) in set(ctx, "spam_yes") -> !(hasCode(body) && !hasLink(body))
             else -> looksSpam(address, body)
         }
     }

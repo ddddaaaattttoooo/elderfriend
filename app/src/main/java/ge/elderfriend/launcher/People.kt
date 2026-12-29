@@ -46,8 +46,11 @@ object People {
     fun same(ctx: Context, a: String, b: String): Boolean {
         val x = full(ctx, a)
         val y = full(ctx, b)
-        if (x.none(Char::isDigit)) return false
-        return x == y || (!(x[0] == '+' && y.startsWith("+")) && x.length >= 9 && y.length >= 9 && x.takeLast(9) == y.takeLast(9))
+        if (x.none(Char::isDigit) || y.none(Char::isDigit)) return false
+        if (x == y || x.removePrefix("+") == y.removePrefix("+")) return true
+        // no country known: only a number short enough to have no country code may match by its ending
+        val local = listOf(x, y).filter { it[0] != '+' }
+        return local.isNotEmpty() && local.all { it.length in 9..10 } && x.takeLast(9) == y.takeLast(9)
     }
 
     fun find(ctx: Context, number: String): Person {
