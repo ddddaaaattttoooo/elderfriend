@@ -8,6 +8,8 @@ import android.net.Uri
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.telephony.PhoneNumberUtils
+import android.telephony.TelephonyManager
+import java.util.Locale
 
 /** Who a phone number belongs to, and whether it may ring. */
 object People {
@@ -24,22 +26,40 @@ object People {
 
     fun setContactsOnly(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("contacts_only", on).apply()
 
-    /** The same number written differently (+995 5… / 5…) is the same person; short numbers must match exactly. */
-    fun same(a: String, b: String): Boolean {
-        val x = a.filter(Char::isDigit).takeLast(9)
-        return x.isNotEmpty() && x == b.filter(Char::isDigit).takeLast(9)
+    private val full = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** The number with its country code (+995…), or only its digits when the phone can't tell the country. */
+    fun full(ctx: Context, number: String): String {
+        val tel = ctx.getSystemService(TelephonyManager::class.java)
+        val home = (tel?.simCountryIso?.ifBlank { null } ?: tel?.networkCountryIso?.ifBlank { null } ?: Locale.getDefault().country).uppercase(Locale.ROOT)
+        return full.getOrPut("$home $number") {
+            val digits = number.filter(Char::isDigit)
+            when {
+                number.trim().startsWith("+") -> "+$digits"
+                digits.startsWith("00") -> "+" + digits.drop(2)
+                else -> PhoneNumberUtils.formatNumberToE164(digits, home) ?: digits
+            }
+        }
+    }
+
+    /** The same number written differently (+995 5… / 5…) is the same person; another country's number never is. */
+    fun same(ctx: Context, a: String, b: String): Boolean {
+        val x = full(ctx, a)
+        val y = full(ctx, b)
+        if (x.none(Char::isDigit)) return false
+        return x == y || (!(x[0] == '+' && y.startsWith("+")) && x.length >= 9 && y.length >= 9 && x.takeLast(9) == y.takeLast(9))
     }
 
     fun find(ctx: Context, number: String): Person {
         if (number.isBlank()) return Person(null, null)
-        val fav = Favourites.list(ctx).firstOrNull { same(it.number, number) }
+        val fav = Favourites.list(ctx).firstOrNull { same(ctx, it.number, number) }
         if (fav != null) return Person(fav.name, Favourites.photo(ctx, fav))
         val (id, name) = lookup(ctx, number) ?: return Person(null, null)
         return Person(name, Favourites.photo(ctx, Favourites.Fav(id, name, number)))
     }
 
     fun name(ctx: Context, number: String): String? =
-        Favourites.list(ctx).firstOrNull { same(it.number, number) }?.name ?: lookup(ctx, number)?.second
+        Favourites.list(ctx).firstOrNull { same(ctx, it.number, number) }?.name ?: lookup(ctx, number)?.second
 
     private fun lookup(ctx: Context, number: String): Pair<Long, String>? = try {
         query(ctx, number)
@@ -48,19 +68,23 @@ object People {
     } ?: onSim(ctx, number)
 
     private fun onSim(ctx: Context, number: String): Pair<Long, String>? =
-        SimContacts.all(ctx).firstOrNull { same(it.number, number) }?.let { 0L to it.name }
+        SimContacts.all(ctx).firstOrNull { same(ctx, it.number, number) }?.let { 0L to it.name }
 
     private fun query(ctx: Context, number: String): Pair<Long, String>? = ctx.contentResolver.query(
         Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
-        arrayOf(ContactsContract.PhoneLookup.CONTACT_ID, ContactsContract.PhoneLookup.DISPLAY_NAME),
+        arrayOf(ContactsContract.PhoneLookup.CONTACT_ID, ContactsContract.PhoneLookup.DISPLAY_NAME, ContactsContract.PhoneLookup.NUMBER),
         null, null, null
-    )?.use { c -> if (c.moveToFirst() && !c.getString(1).isNullOrBlank()) c.getLong(0) to c.getString(1) else null }
+    )?.use { c ->
+        // Android's own search is loose too
+        while (c.moveToNext()) if (!c.getString(1).isNullOrBlank() && same(ctx, c.getString(2).orEmpty(), number)) return@use c.getLong(0) to c.getString(1)
+        null
+    }
 
     /** Remembers an outgoing emergency call: the ambulance or police may call back from any number. */
     fun calling(ctx: Context, number: String) {
-        val emergency = same(number, "112") ||
+        val emergency = same(ctx, number, "112") ||
             (try { PhoneNumberUtils.isEmergencyNumber(number) } catch (e: Exception) { false })
-        if (emergency || same(number, Sos.number(ctx))) {
+        if (emergency || same(ctx, number, Sos.number(ctx))) {
             prefs(ctx).edit().putLong("emergency_at", System.currentTimeMillis()).apply()
         }
     }
@@ -76,7 +100,7 @@ object People {
         if (now - prefs(ctx).getLong("emergency_at", 0L) in 0 until EMERGENCY_MS) return true
         if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return true
         if (number.isBlank()) return false  // hidden number
-        if (same(number, Sos.number(ctx)) || Favourites.list(ctx).any { same(it.number, number) }) return true
+        if (same(ctx, number, Sos.number(ctx)) || Favourites.list(ctx).any { same(ctx, it.number, number) }) return true
         return try {
             query(ctx, number) != null || onSim(ctx, number) != null || calledSince(ctx, number, now - CALLED_MS)
         } catch (e: Exception) {
@@ -92,7 +116,7 @@ object People {
             arrayOf(CallLog.Calls.OUTGOING_TYPE.toString(), since.toString()), null
         )?.use { c ->
             var hit = false
-            while (!hit && c.moveToNext()) hit = same(c.getString(0).orEmpty(), number)
+            while (!hit && c.moveToNext()) hit = same(ctx, c.getString(0).orEmpty(), number)
             hit
         } ?: false
     }

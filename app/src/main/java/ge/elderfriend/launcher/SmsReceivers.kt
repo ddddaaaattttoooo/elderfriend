@@ -81,7 +81,7 @@ object SmsNotice {
         val text = MessageActivity.shown(Lang.texts(ctx), address, body)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, Lang.texts(ctx).getString(R.string.tile_messages), NotificationManager.IMPORTANCE_HIGH))
-        val key = Sms.key(address)
+        val key = Sms.key(ctx, address)
         val open = PendingIntent.getActivity(ctx, key.hashCode(),
             Intent(ctx, MessageActivity::class.java).putExtra(MessageActivity.EXTRA_ADDRESS, address).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

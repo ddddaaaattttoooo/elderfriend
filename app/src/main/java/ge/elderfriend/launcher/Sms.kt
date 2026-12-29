@@ -36,8 +36,8 @@ object Sms {
     fun isService(address: String) = address.any(Char::isLetter) || address.count(Char::isDigit) <= 6
 
     /** One person per key, however the number is written. */
-    fun key(address: String): String =
-        if (isService(address)) address.trim().uppercase() else address.filter(Char::isDigit).takeLast(9)
+    fun key(ctx: Context, address: String): String =
+        if (isService(address)) address.trim().uppercase() else People.full(ctx, address)
 
     // ---- spam ----
 
@@ -66,17 +66,17 @@ object Sms {
     private fun set(ctx: Context, name: String): Set<String> = prefs(ctx).getStringSet(name, null).orEmpty()
 
     fun markSpam(ctx: Context, address: String, spam: Boolean) {
-        val k = key(address)
+        val k = key(ctx, address)
         prefs(ctx).edit()
             .putStringSet("spam_yes", if (spam) set(ctx, "spam_yes") + k else set(ctx, "spam_yes") - k)
             .putStringSet("spam_no", if (spam) set(ctx, "spam_no") - k else set(ctx, "spam_no") + k).apply()
     }
 
     private fun known(ctx: Context, address: String, name: String?) =
-        name != null || (!isService(address) && People.same(address, Sos.number(ctx)))
+        name != null || (!isService(address) && People.same(ctx, address, Sos.number(ctx)))
 
     private fun isSpam(ctx: Context, address: String, body: String, known: Boolean): Boolean {
-        val k = key(address)
+        val k = key(ctx, address)
         return when {
             known || k in set(ctx, "spam_no") -> false
             k in set(ctx, "spam_yes") -> !(hasCode(body) && !hasLink(body))
@@ -109,7 +109,7 @@ object Sms {
     }
 
     private fun group(ctx: Context, messages: List<Message>, spam: Boolean): List<Thread> =
-        messages.groupBy { key(it.address) }.mapNotNull { (k, list) ->
+        messages.groupBy { key(ctx, it.address) }.mapNotNull { (k, list) ->
             val address = list[0].address
             val name = name(ctx, address)
             val trusted = known(ctx, address, name) || list.any { !it.incoming && !it.failed }
@@ -121,15 +121,15 @@ object Sms {
     fun threads(ctx: Context, spam: Boolean): List<Thread> = group(ctx, query(ctx, null, NEWEST), spam)
 
     fun thread(ctx: Context, address: String, spam: Boolean): Thread {
-        val k = key(address)
+        val k = key(ctx, address)
         return threads(ctx, spam).firstOrNull { it.key == k } ?: Thread(k, address, name(ctx, address), emptyList())
     }
 
     /** Conversations with new messages, newest first. */
     fun unread(ctx: Context): List<Thread> = if (!isApp(ctx)) emptyList() else {
-        val new = query(ctx, "read = 0 AND type = 1", 200).map { key(it.address) }.toSet()
+        val new = query(ctx, "read = 0 AND type = 1", 200).map { key(ctx, it.address) }.toSet()
         if (new.isEmpty()) emptyList()
-        else group(ctx, query(ctx, null, NEWEST).filter { key(it.address) in new }, false).filter { it.unread }
+        else group(ctx, query(ctx, null, NEWEST).filter { key(ctx, it.address) in new }, false).filter { it.unread }
     }
 
     fun markRead(ctx: Context, thread: Thread) {
@@ -162,7 +162,7 @@ object Sms {
     /** Null when it is spam, else the name to show. */
     fun announce(ctx: Context, address: String, body: String): String? {
         val name = name(ctx, address)
-        val trusted = known(ctx, address, name) || query(ctx, "type = 2", NEWEST).any { key(it.address) == key(address) }
+        val trusted = known(ctx, address, name) || query(ctx, "type = 2", NEWEST).any { key(ctx, it.address) == key(ctx, address) }
         return if (isSpam(ctx, address, body, trusted)) null else name ?: address
     }
 

@@ -267,7 +267,7 @@ class MessageActivity : ElderActivity() {
     /** Always asks first, so a shaky tap sends nothing. */
     private fun confirm(t: Sms.Thread, message: String) {
         if (!Sms.isApp(this)) return CallSettings.askForSms(this)  // came from another app's "send a message"
-        Ui.confirm(this, getString(R.string.send_question, t.title), message, who = t.title) {
+        Ui.confirm(this, getString(R.string.send_question, t.title), if (t.name == null) message else "${t.address}\n\n$message", who = t.title) {
             draft = ""
             mode = Mode.READ
             getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(window.decorView.windowToken, 0)
