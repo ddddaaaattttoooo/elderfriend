@@ -18,6 +18,10 @@ I made it for her first, and now I'm sharing it with everyone. Everyone deserves
 friend. It's free and works on Android 10 and newer.
 
 <p align="center">
+  <a href="../docs/elderfriend.mp4"><img src="../docs/video.jpg" alt="Watch the Elderfriend video" width="80%"></a>
+</p>
+
+<p align="center">
   <img src="../docs/screenshots/setup.png" alt="Setup" width="19%">
   <img src="../docs/screenshots/home.png" alt="Home screen" width="19%">
   <img src="../docs/screenshots/favourites.png" alt="Favourites" width="19%">

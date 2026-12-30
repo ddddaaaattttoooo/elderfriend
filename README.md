@@ -17,6 +17,8 @@ swiping, no tiny text and no hidden menus.
 I made it for her first, and now I'm sharing it with everyone. Everyone deserves a smart
 friend. It's free and works on Android 10 and newer.
 
+![Elderfriend video](docs/elderfriend.mp4)
+
 <p align="center">
   <img src="docs/screenshots/setup.png" alt="Setup" width="19%">
   <img src="docs/screenshots/home.png" alt="Home screen" width="19%">
