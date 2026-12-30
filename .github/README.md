@@ -18,7 +18,7 @@ I made it for her first, and now I'm sharing it with everyone. Everyone deserves
 friend. It's free and works on Android 10 and newer.
 
 <p align="center">
-  <a href="../docs/elderfriend.mp4"><img src="../docs/video.jpg" alt="Watch the Elderfriend video" width="80%"></a>
+  <a href="https://cdn.jsdelivr.net/gh/ddddaaaattttoooo/elderfriend@main/docs/elderfriend.mp4"><img src="../docs/video.jpg" alt="Watch the Elderfriend video" width="80%"></a>
 </p>
 
 <p align="center">
